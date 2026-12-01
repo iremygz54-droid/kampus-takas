@@ -394,14 +394,70 @@ textarea.input{height:96px;padding:14px 16px;resize:none}
 .empty b{color:var(--ink);font-size:16px}
 .demo-pill{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:4px 10px}
 
+/* giriş ekranı */
+.adimlar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px;position:relative;z-index:1}
+.adimlar div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px}
+.adimlar b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:12px}
+.adimlar span{display:block;font-size:12px;font-weight:700;margin-top:8px;line-height:1.3;color:var(--on-primary)}
+.ob .fine{color:var(--on-primary-2)}
+.ob.auth .fine{color:var(--muted)}
+.bilgi{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.bilgi div{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.bilgi div .ic{color:var(--accent);margin-top:2px}
+.goz{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;color:var(--muted)}
+.onay{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.onay input{width:20px;height:20px;accent-color:var(--primary);flex:none;margin-top:1px}
+.onay button{text-decoration:underline;text-underline-offset:2px;color:var(--ink);font-weight:700}
+.side-logo,.side-alt{display:none}
+
 @media (min-width:920px){
-  body{display:flex;align-items:center;justify-content:center;gap:80px;min-height:100vh;padding:24px}
-  .desk{display:block;max-width:430px}
-  .app{margin:0;width:402px;height:min(860px,calc(100vh - 48px));border-radius:46px;box-shadow:0 0 0 11px #0d0f0e,0 0 0 12px #2a2d2b,0 50px 90px -30px rgba(0,0,0,.45);flex:none}
+  /* giriş öncesi: solda tanıtım, sağda giriş kartı (telefon çerçevesi yok) */
+  body{display:flex;align-items:center;justify-content:center;gap:72px;min-height:100vh;padding:40px}
+  .desk{display:block;max-width:520px}
+  .app{margin:0;width:440px;height:auto;min-height:640px;max-height:calc(100vh - 80px);border-radius:30px;border:1px solid var(--line);box-shadow:0 30px 70px -40px rgba(20,33,61,.45);flex:none}
+  .geri-mob{visibility:hidden}
   .screen{padding-top:22px}
-  .prof-cover,.evhero,.plushero,.chat-head{padding-top:22px}
   .ob{padding-top:26px}
   .toast{top:16px}
+
+  /* giriş sonrası: tam ekran web uygulaması, sol menü */
+  body.girisli{display:block;padding:0;background:var(--bg)}
+  body.girisli .desk{display:none}
+  body.girisli .app{width:auto;max-width:none;height:100vh;max-height:none;min-height:0;border-radius:0;border:0;box-shadow:none}
+  body.girisli .tabbar{top:0;bottom:0;right:auto;width:256px;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:24px 16px;border-top:0;border-right:1px solid var(--line);background:var(--surface);backdrop-filter:none}
+  body.girisli .side-logo{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:var(--head-w);font-size:20px;letter-spacing:-.02em;padding:4px 10px 22px}
+  body.girisli .side-logo i{width:36px;height:36px;border-radius:11px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+  body.girisli .tab,body.girisli .tab-mid{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;font-weight:700;padding:11px 12px;border-radius:14px;color:var(--ink-2)}
+  body.girisli .tab:hover,body.girisli .tab-mid:hover{background:var(--bg)}
+  body.girisli .tab.on,body.girisli .tab-mid.on{background:var(--soft);color:var(--primary)}
+  body.girisli .tab .dot{top:14px;left:30px}
+  body.girisli .tab-mid span.b{width:24px;height:24px;margin:0;border-radius:8px;box-shadow:none;background:var(--accent);color:#fff}
+  body.girisli .tab-mid span.b::after{display:none}
+  body.girisli .tab-mid span.b svg{width:16px;height:16px}
+  body.girisli .side-alt{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+  body.girisli .side-kart{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:var(--bg);font-weight:700;font-size:14px;color:var(--ink-2);text-align:left}
+  body.girisli .side-kart .ic{color:var(--accent)}
+  body.girisli .side-ben{display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid var(--line);margin-top:6px;font-weight:700;font-size:14px;text-align:left;min-width:0}
+  body.girisli .screen{margin-left:256px;padding:36px max(40px, calc((100vw - 256px - 860px) / 2)) 60px}
+  body.girisli .screen.nopad{padding:0}
+  body.girisli .screen.nopad > .prof-head, body.girisli .screen.nopad > div[style*="padding:20px 20px 120px"]{max-width:860px;margin-left:auto;margin-right:auto}
+  body.girisli .prof-cover,body.girisli .evhero,body.girisli .plushero{padding-left:max(40px, calc((100vw - 256px - 860px) / 2));padding-right:max(40px, calc((100vw - 256px - 860px) / 2))}
+  body.girisli .plushero + div{max-width:860px;margin:0 auto}
+  body.girisli .sticky{left:256px;padding-left:max(40px, calc((100vw - 256px - 860px) / 2));padding-right:max(40px, calc((100vw - 256px - 860px) / 2))}
+  body.girisli .chat{max-width:860px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  body.girisli .modes{grid-template-columns:repeat(3,1fr)}
+  body.girisli .ppl{grid-template-columns:repeat(4,1fr)}
+  body.girisli .badges{grid-template-columns:repeat(4,90px)}
+  body.girisli .hscroll{margin:0;padding:4px 0 6px}
+  body.girisli .chips.scroll,body.girisli .mchips{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+  body.girisli .deck{max-width:420px;margin-left:auto;margin-right:auto}
+  body.girisli .wallet .amt{font-size:64px}
+  /* alt sayfalar ortada pencere olarak */
+  body.girisli .overlay{left:256px}
+  body.girisli .overlay .sheet{left:50%;right:auto;bottom:auto;top:50%;width:520px;max-height:86vh;border-radius:28px;transform:translate(-50%,-46%);opacity:0;transition:transform .3s var(--ease),opacity .25s}
+  body.girisli .overlay.open .sheet{transform:translate(-50%,-50%);opacity:1}
+  body.girisli .grab{display:none}
+  body.girisli .toast{left:auto;right:24px;width:380px;top:24px}
 }
 .desk .logo{font-size:22px}
 .desk h1{font-size:54px;line-height:1;margin-top:34px}
@@ -412,6 +468,12 @@ textarea.input{height:96px;padding:14px 16px;resize:none}
 .qrbox{display:flex;gap:18px;align-items:center;margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:16px;width:max-content}
 .qrbox img{width:132px;height:132px;border-radius:12px}
 .desk .tsw{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.dnasil{display:flex;flex-direction:column;gap:10px;margin-top:28px}
+.dnasil > div{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.dnasil b{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.dnasil strong{display:block;font-size:15px}
+.dnasil span{display:block;font-size:13.5px;color:var(--ink-2);margin-top:2px}
+.qrbox img{width:112px !important;height:112px !important}
 </style>
 </head>
 <body>
@@ -419,16 +481,17 @@ textarea.input{height:96px;padding:14px 16px;resize:none}
 <aside class="desk">
   <div class="logo"><i id="desk-logo"></i>Yetenek Takas</div>
   <h1>Bildiğini öğret,<br><em>istediğini öğren.</em></h1>
-  <p>Kampüsünün zaman bankası. Para yok; bir saatlik emeğin, bir saatlik kredi. Ders al, yetenek takası yap, çalışma arkadaşı ya da proje ekibi bul, atölyelere katıl.</p>
-  <div class="dmodes" id="desk-modes"></div>
-  <div class="qrbox">
-    <img src="qr.png" alt="Yetenek Takas QR kodu" onerror="this.parentNode.style.display='none'">
-    <div><b style="font-size:16px">Telefonunda dene</b><p style="margin-top:6px;font-size:14px">Kameranla tara, uygulama<br>tarayıcında açılsın.</p></div>
+  <p>Kampüsünün zaman bankası. Bir saat ders verirsin, bir saat ders alırsın; para yok. Yetenek takası yap, çalışma arkadaşı ya da proje ekibi bul, atölyelere katıl.</p>
+  <div class="dnasil">
+    <div><b>1</b><div><strong>Okul e-postanla kayıt ol</strong><span>Sadece .edu.tr ile, kapalı ve güvenli kampüs ağı</span></div></div>
+    <div><b>2</b><div><strong>Yetkinliklerini ekle</strong><span>Neyi öğretebilir, neyi öğrenmek istersin?</span></div></div>
+    <div><b>3</b><div><strong>Eşleş, öğret, öğren</strong><span>Her saat ders 1 saat kredi; +2 saat hediye ile başla</span></div></div>
   </div>
-  <div class="tsw">
-        <a class="chip" href="is-modeli.html" style="text-decoration:none">İş modeli →</a>
+  <div class="row" style="gap:18px;margin-top:30px;flex-wrap:wrap">
+    <div class="qrbox" style="margin-top:0"><img src="qr.png" alt="Yetenek Takas QR kodu" onerror="this.parentNode.style.display='none'"><div><b style="font-size:15px">Telefonunda aç</b><p style="margin-top:6px;font-size:13.5px">Kameranla tara,<br>ana ekrana ekle.</p></div></div>
+    <a class="chip" href="is-modeli.html" style="text-decoration:none">İş modeli →</a>
   </div>
-</aside>
+</aside></aside>
 
 <div class="app" id="app">
   <main class="screen" id="screen"></main>
@@ -698,18 +761,19 @@ function setTema(t){
 const qp = new URLSearchParams(location.search);
 setTema('lacivert');
 $('#desk-logo').innerHTML = ic('logo',22,2.2);
-$('#desk-modes').innerHTML = Object.values(MOD).map(m=>`<span class="tag k ${m.k}" style="font-size:12.5px;padding:7px 11px">${ic(m.ic,14)}${m.ad}</span>`).join('');
+if($('#desk-modes')) $('#desk-modes').innerHTML = Object.values(MOD).map(m=>`<span class="tag k ${m.k}" style="font-size:12.5px;padding:7px 11px">${ic(m.ic,14)}${m.ad}</span>`).join('');
 
 /* ---------- render ---------- */
 function render(anim){
   const sc = $('#screen'), tb = $('#tabbar');
+  document.body.classList.toggle('girisli', !!(S.onboarded && S.basladi));
   sc.className = 'screen';
   let html;
   if(!S.onboarded || !S.basladi){ html = vOnboard(); sc.classList.add('nopad'); tb.style.display='none'; }
   else {
     const top = UI.stack[UI.stack.length-1];
     if(top){
-      tb.style.display='none';
+      tb.style.display = innerWidth>=920 ? '' : 'none';
       const [v,p] = top;
       const full = {kisi:vKisi, chat:vChat, atolye:vAtolye, plus:vPlus};
       if(full[v]){ html = full[v](p); sc.classList.add('nopad'); }
@@ -732,9 +796,10 @@ function after(){
 function renderTab(){
   if(!S.onboarded || !S.basladi) return;
   const t = (id,label,icon,dot) => `<button class="tab ${UI.tab===id?'on':''}" data-a="tab" data-v="${id}">${ic(icon,24,UI.tab===id?2.3:1.9)}${label}${dot?'<span class="dot"></span>':''}</button>`;
-  $('#tabbar').innerHTML = t('home','Ana Sayfa','home') + t('kesfet','Keşfet','search') +
+  $('#tabbar').innerHTML = `<div class="side-logo"><i>${ic('logo',20,2.2)}</i>Yetenek Takas</div>` + t('home','Ana Sayfa','home') + t('kesfet','Keşfet','search') +
     `<button class="tab-mid ${UI.tab==='esles'?'on':''}" data-a="tab" data-v="esles"><span class="b">${ic('spark',26,2.2)}</span>Eşleş</button>` +
-    t('plan','Planım','cal', gelenTalep().length>0) + t('profil','Profil','user');
+    t('plan','Planım','cal', gelenTalep().length>0) + t('profil','Profil','user') +
+    `<div class="side-alt"><button class="side-kart" data-a="push" data-v="askida">${ic('heart',18)}<span>Askıda Burs</span></button><button class="side-kart" data-a="push" data-v="plus">${ic('gem',18)}<span>Kampüs+</span></button><button class="side-ben" data-a="tab" data-v="profil">${avatar('ben',36)}<span class="ell">${esc(S.ad)}</span></button></div>`;
 }
 
 /* ---------- açılış ---------- */
@@ -743,6 +808,7 @@ function vOnboard(){
   const steps = n => `<div class="steps">${[1,2,3,4].map(i=>`<span class="${i<=n?'on':''}"></span>`).join('')}</div>`;
   const head = (n, back) => `<div class="row between"><button class="iconbtn" data-a="ob" data-v="${back}">${ic('left',20)}</button>${steps(n)}<span style="width:42px"></span></div>`;
   const foot = (a, t, dis, extra='') => `<div style="margin-top:auto;padding-top:24px"><button class="btn btn-primary full" data-a="${a}" ${extra} ${dis?'disabled':''}>${t}</button></div>`;
+  if(st===0 && innerWidth>=920){ UI.ob=1; UI.auth=UI.auth||'kayit'; return vOnboard(); }
   if(st===0){
     const chip = (s, x, y, delay) => `<span class="o chip ${kOf(s)}" style="left:${x}%;top:${y}%;animation-delay:${delay}s;display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-weight:800"><i>${ic(KAT[katOf(s)].ic,13,2.3)}</i>${s}</span>`;
     const avo = (id, x, y, delay, sz=54) => `<span class="o avo" style="left:${x}%;top:${y}%;animation-delay:${delay}s">${avatar(id,sz)}</span>`;
@@ -754,28 +820,42 @@ function vOnboard(){
         ${avo('elif',12,38,1.2)}${avo('baran',42,80,.2,48)}${avo('selin',76,14,2,50)}
       </div>
       <h1 class="big">Bildiğini öğret,<br><em>istediğini öğren.</em></h1>
-      <p class="lead">Kampüsünün zaman bankası. Para yok; bir saatlik emeğin, bir saatlik kredi.</p>
+      <p class="lead">Kampüsünün zaman bankası: bir saat ders verirsin, bir saat ders alırsın. Para yok.</p>
+      <div class="adimlar">
+        <div><b>1</b><span>Okul e-postanla<br>kayıt ol</span></div>
+        <div><b>2</b><span>Yetkinliklerini<br>ekle</span></div>
+        <div><b>3</b><span>Eşleş, öğret,<br>öğren</span></div>
+      </div>
       <div class="acts">
-        <button class="btn btn-accent full" data-a="ob" data-v="1">Okul e-postamla başla ${ic('right',18,2.4)}</button>
-        <button class="btn btn-glass full" data-a="hizli">Hızlıca gez</button>
-        <p class="fine">Tanıtım sürümü · Gösterilen kişiler ve dersler örnektir</p>
+        <button class="btn btn-accent full" data-a="auth" data-v="kayit">Kayıt ol · ücretsiz</button>
+        <button class="btn btn-glass full" data-a="auth" data-v="giris">Zaten hesabım var · Giriş yap</button>
+        <button class="fine" data-a="hizli" style="text-decoration:underline;text-underline-offset:3px">Kayıt olmadan örnek hesapla gez</button>
       </div>
     </div>`;
   }
-  if(st===1) return `<div class="ob">${head(1,0)}
-    <h1 class="mid">Okul e-postanı gir</h1>
-    <p class="ink2 mt8" style="line-height:1.5">Yetenek Takas sadece üniversite öğrencilerine açık. Sana tek kullanımlık bir giriş kodu göndereceğiz.</p>
+  if(st===1){
+    const m = UI.auth||'kayit', kayit = m==='kayit';
+    return `<div class="ob auth">
+    <div class="row between"><button class="iconbtn geri-mob" data-a="ob" data-v="0">${ic('left',20)}</button>${kayit?steps(1):'<span></span>'}<span style="width:42px"></span></div>
+    <div class="seg" style="margin-top:20px"><button class="${kayit?'on':''}" data-a="auth" data-v="kayit">Kayıt ol</button><button class="${kayit?'':'on'}" data-a="auth" data-v="giris">Giriş yap</button></div>
+    <h1 class="mid" style="margin-top:22px">${kayit?'Hesabını oluştur':'Tekrar hoş geldin'}</h1>
+    <p class="ink2 mt8" style="line-height:1.5">${kayit?'Yetenek Takas sadece üniversite öğrencilerine açık. Kayıt 1 dakika sürer, ardından profilini 3 adımda oluşturursun.':'Okul e-postan ve şifrenle giriş yap.'}</p>
+    ${kayit?`<div class="bilgi mt16">
+      <div>${ic('shield',16)}<span><b>Okul e-postası şart:</b> sadece <b>.edu.tr</b> uzantılı adresler kabul edilir.</span></div>
+      <div>${ic('gift',16)}<span><b>+2 saat hediye:</b> ilk dersini hiçbir şey öğretmeden alabilirsin.</span></div>
+      <div>${ic('lock',16)}<span><b>Gizlilik:</b> bilgilerin sadece doğrulanmış öğrencilere görünür.</span></div>
+    </div>`:''}
     <div class="label">Okul e-postası</div>
     <input class="input" id="email" type="email" inputmode="email" autocomplete="email" placeholder="ad.soyad@ogr.universite.edu.tr" value="${esc(d.email||'')}">
+    <div class="label row between" style="margin-bottom:8px"><span>Şifre</span>${kayit?'<span class="muted" style="font-weight:600">En az 8 karakter</span>':`<button class="muted" style="font-weight:700" data-a="sifre-unuttum">Şifremi unuttum</button>`}</div>
+    <div style="position:relative"><input class="input" id="sifre" type="password" autocomplete="${kayit?'new-password':'current-password'}" placeholder="${kayit?'Bir şifre belirle':'Şifren'}" style="padding-right:52px"><button class="goz" data-a="sifre-goster" aria-label="Şifreyi göster">${ic('eye',20)}</button></div>
+    ${kayit?`<label class="onay mt16"><input type="checkbox" id="kvkk"><span><button data-a="metin" data-v="kosul">Kullanım koşullarını</button> ve <button data-a="metin" data-v="kvkk">KVKK aydınlatma metnini</button> okudum, kabul ediyorum.</span></label>`:''}
     <div id="err"></div>
-    <div class="row mt16 sm ink2" style="gap:8px">${ic('lock',16)}Bilgilerin sadece kampüs ağında görünür.</div>
-    ${foot('email','Kod gönder')}</div>`;
-  if(st===2) return `<div class="ob">${head(1,1)}
-    <h1 class="mid">Kodu gir</h1>
-    <p class="ink2 mt8" style="line-height:1.5"><b>${esc(d.email)}</b> adresine 6 haneli bir kod gönderdik.</p>
-    <div class="otp" id="otp">${'<div></div>'.repeat(6)}</div>
-    <p class="xs muted mt12">Tanıtım sürümünde kod otomatik doldurulur.</p>
-    ${foot('ob','Doğrula',true,'data-v="3" id="dogrula"')}</div>`;
+    <div style="margin-top:auto;padding-top:22px"><button class="btn btn-primary full" data-a="auth-gonder">${kayit?'Hesabımı oluştur':'Giriş yap'}</button>
+    <p class="xs muted mt12" style="text-align:center">${kayit?`Hesabın var mı? <button class="b" style="color:var(--accent-ink)" data-a="auth" data-v="giris">Giriş yap</button>`:`Hesabın yok mu? <button class="b" style="color:var(--accent-ink)" data-a="auth" data-v="kayit">Kayıt ol</button>`}</p>
+    <p class="xs muted mt8" style="text-align:center"><button data-a="hizli" style="text-decoration:underline;text-underline-offset:3px">Kayıt olmadan örnek hesapla gez</button></p></div>
+  </div>`;
+  }
   if(st===3){
     d.av = d.av || AVSEC[0];
     return `<div class="ob">${head(2,1)}
@@ -1391,7 +1471,23 @@ function act(a, el){
     case 'esles-aksiyon': { const m=UI.mod; kapat(); setTimeout(()=>{ if(m==='ders') act('talep',{dataset:{v}}); else basitPlanSheet(v, m); }, 200); break; }
 
     /* açılış */
-    case 'ob': UI.ob=+v; render('push'); if(UI.ob===2) otpDoldur(); break;
+    case 'ob': UI.ob=+v; render('push'); break;
+    case 'auth': { const e=$('#email'); if(e) UI.draft.email=e.value.trim(); UI.auth=v; UI.ob=1; render(UI.ob===1&&$('.auth')?null:'push'); break; }
+    case 'sifre-goster': { const i=$('#sifre'); i.type = i.type==='password'?'text':'password'; break; }
+    case 'sifre-unuttum': toast('Şifre sıfırlama bağlantısı okul e-postana gönderilecek','lock'); break;
+    case 'metin': sheet(v==='kvkk'
+      ? `<h2>KVKK aydınlatma metni</h2><p class="ink2 mt12" style="line-height:1.6;font-size:14px">Yetenek Takas; adın, okul e-postan, bölümün, yetkinliklerin, mesajların ve ders kayıtların gibi verileri yalnızca hizmeti sunmak (eşleştirme, ders planlama, kredi hesabı) amacıyla işler. Verilerin Avrupa'daki (Frankfurt) güvenli sunucularda saklanır, üçüncü kişilere satılmaz. Askıda Burs ihtiyaçlarında adın gizlenir. Dilediğin an hesabını ve verilerini silebilirsin. Ayrıntılı metin yayın öncesinde hukuki kontrolden geçirilecektir.</p><button class="btn btn-primary full mt20" data-a="kapat">Anladım</button>`
+      : `<h2>Kullanım koşulları</h2><div class="list mt12" style="gap:8px;font-size:14px;line-height:1.55">${['Sadece kendi okul e-postanla tek hesap açabilirsin.','Kredi parayla alınıp satılmaz; 1 saat ders = 1 saat kredi.','Ders bitince iki taraf da onaylar; sahte onay hesabın kapatılmasına yol açar.','İlk buluşmaları kampüs içindeki ortak alanlarda yap.','Taciz, ayrımcılık ve uygunsuz içerik yasaktır; şikâyetler incelenir.','Nakit para talebi ve ticari reklam yapılamaz.'].map(t=>`<div class="row" style="align-items:flex-start;gap:10px"><span style="color:var(--accent)">${ic('check',16,2.6)}</span><span class="ink2">${t}</span></div>`).join('')}</div><button class="btn btn-primary full mt20" data-a="kapat">Anladım</button>`); break;
+    case 'auth-gonder': {
+      const e=$('#email').value.trim().toLocaleLowerCase('tr'), sf=$('#sifre').value, kayit=(UI.auth||'kayit')==='kayit'; UI.draft.email=e;
+      const hata = t => { $('#err').innerHTML=`<div class="err">${t}</div>`; };
+      if(!/^[^\s@]+@[^\s@]+\.edu\.tr$/.test(e)) return hata('Sadece .edu.tr uzantılı okul e-postaları kabul edilir.');
+      if(kayit && sf.length<8) return hata('Şifre en az 8 karakter olmalı.');
+      if(!kayit && !sf) return hata('Şifreni yaz.');
+      if(kayit && !$('#kvkk').checked) return hata('Devam etmek için koşulları kabul etmelisin.');
+      if(!kayit){ if(S.onboarded && S.email===e){ S.basladi=true; save(); UI.tab='home'; render('fade'); toast('Tekrar hoş geldin, '+ilk(S.ad)+'!'); } else hata('Bu e-postayla kayıtlı hesap bulunamadı. Kayıt olmayı dene.'); return; }
+      UI.draft.ad = e.split('@')[0].split(/[._-]/).filter(x=>x&&!/^\d+$/.test(x)).map(x=>x.charAt(0).toLocaleUpperCase('tr')+x.slice(1)).join(' ');
+      UI.ob=3; render('push'); break; }
     case 'hizli': seed({ad:'Misafir Öğrenci', email:'misafir@ogr.universite.edu.tr', bolum:'İşletme', av:'su', bio:'Excel ve sunum konusunda iyiyim; İngilizce konuşmamı geliştirmek istiyorum.', sk:[{ad:'Excel',lv:3},{ad:'Sunum',lv:2}], ogren:['İngilizce','Python','Gitar'], hedef:['ders','takas','calisma']}); UI.ob=6; render('fade'); break;
     case 'email': {
       const e = $('#email').value.trim().toLocaleLowerCase('tr'); UI.draft.email = e;
@@ -1576,9 +1672,10 @@ document.addEventListener('submit', e=>{
   cevapla(id, CEVAP[Math.floor(Math.random()*CEVAP.length)]);
 });
 document.addEventListener('input', e=>{ if(e.target.id==='q'){ UI.q=e.target.value; $('#liste').innerHTML=liste(); } });
-document.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='email'){ act('email', e.target); } if(e.key==='Escape') kapat(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Enter' && (e.target.id==='email'||e.target.id==='sifre') && $('[data-a=auth-gonder]')){ act('auth-gonder', e.target); } if(e.key==='Escape') kapat(); });
 
 if(S.onboarded){ (S.dersler||[]).forEach(d=>{ if(d.durum==='giden'||d.durum==='onay') d.durum='yaklasan'; }); save(); }
+window.addEventListener('resize', ()=>{ clearTimeout(window._rz); window._rz=setTimeout(()=>koru(render),200); });
 render('fade');
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
