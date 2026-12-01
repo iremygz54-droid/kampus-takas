@@ -79,9 +79,14 @@ async function yukle(){
     SB.from('atolye_katilim').select('atolye'),
     SB.from('ihtiyac_panosu').select('*').order('zaman', {ascending:false}),
     SB.from('atolye_doluluk').select('*'),
+    SB.rpc('yonetici_mi'),
+    SB.rpc('engellenenler'),
   ]);
   const hata = q.find(r => r.error); if (hata) throw hata.error;
-  const [pr, yk, pu, es, bu, kh, me, at, ak, ih, dl] = q.map(r => r.data || []);
+  const [pr0, yk, pu, es, bu, kh, me0, at, ak, ih, dl, ym, en] = q.map(r => r.data || []);
+  const engel = (en || []).map(x => typeof x === 'string' ? x : (x.engellenenler || Object.values(x)[0]));
+  const pr = pr0.filter(x => !engel.includes(x.id));
+  const me = me0.filter(m => !engel.includes(m.kimden) && !engel.includes(m.kime));
   const ben = pr.find(x => x.id === uid) || {};
 
   const pz = {}; pu.forEach(r => (pz[r.alan] = pz[r.alan] || []).push(r));
@@ -104,7 +109,7 @@ async function yukle(){
     if (b.durum === 'onaylandi' && (benOgreten ? b.ogreten_onay : b.ogrenen_onay)) durum = 'onay';
     const verdigim = pu.find(r => r.bulusma === b.id && r.veren === uid);
     return {id:String(b.id), tip:b.tur, kisi:diger, konu:b.konu, yon:b.tur === 'ders' ? (benOgreten ? 'veren' : 'alan') : 'karsilikli',
-      o:gunFark(b.baslangic), saat:saatStr(b.baslangic), yer:b.yer, sure:+b.sure_saat, durum, puan:verdigim ? verdigim.puan : null};
+      o:gunFark(b.baslangic), saat:saatStr(b.baslangic), iso:b.baslangic, yer:b.yer, sure:+b.sure_saat, durum, puan:verdigim ? verdigim.puan : null};
   });
 
   const mesaj = {}, okunmamis = {};
@@ -148,6 +153,7 @@ async function yukle(){
     mesaj, okunmamis, bildirim,
     eslesme:es.filter(x => x.karar === 'baglan').map(x => ({kisi:x.kime, mod:x.mod})), gecilen:gec, kuponlar:[],
     askida:{havuz:0, bagisim:+localStorage.getItem('ct-destek') || 0, aldim:1, benim, destek:{}},
+    admin:ym === true, engel,
   };
   if (S.sk.length && S.basladi !== true) S.basladi = true;
 }
@@ -450,6 +456,116 @@ document.addEventListener('submit', async e => {
   const {error} = await SB.from('mesajlar').insert({kimden:BEN, kime:id, metin:t.slice(0, 2000)});
   if (error) toast(trHata(error), 'info');
 }, true);
+
+
+/* ---------- B grubu: yönetim, şikâyet/engelleme, bize yaz, indir, hatırlatma ---------- */
+let kurIstemi = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurIstemi = e; });
+const iosMu = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+function icsIndir(d){
+  const bas = new Date(d.iso), bit = new Date(bas.getTime() + d.sure * 36e5);
+  const f = t => t.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const k = kisi(d.kisi), ad = `${MOD[d.tip] ? MOD[d.tip].kisa : 'Ders'}: ${d.konu} · ${k.ad}`;
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Campus Takas//TR','BEGIN:VEVENT','UID:ct-' + d.id + '@campustakas','DTSTAMP:' + f(new Date()),
+    'DTSTART:' + f(bas),'DTEND:' + f(bit),'SUMMARY:' + ad,'LOCATION:' + d.yer,'DESCRIPTION:Campus Takas buluşması',
+    'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:' + ad,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type:'text/calendar'})); a.download = 'campus-takas-ders.ics';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const _dersKart = dersKart;
+dersKart = d => {
+  let h = _dersKart(d);
+  if (['yaklasan', 'onay'].includes(d.durum) && d.iso) h = h.replace(/<\/div>\s*$/, `<button class="row mt12 xs b" style="gap:6px;color:var(--accent-ink)" data-a="takvim" data-v="${d.id}">${ic('cal',14)} Takvime ekle (1 saat önce hatırlatır)</button></div>`);
+  return h;
+};
+const _vHome2 = vHome;
+vHome = function(){
+  const h = _vHome2();
+  const yakin = (S.dersler || []).filter(d => ['yaklasan', 'onay'].includes(d.durum) && d.iso && new Date(d.iso) - Date.now() < 48 * 36e5 && new Date(d.iso) > Date.now() - 2 * 36e5)
+    .sort((a, b) => new Date(a.iso) - new Date(b.iso))[0];
+  if (!yakin) return h;
+  const k = kisi(yakin.kisi);
+  const kart = `<div class="card mt16 row" style="gap:12px;border-color:var(--accent);background:var(--accent-soft)"><span class="iconbtn" style="width:44px;height:44px;border:0;background:var(--accent);color:#fff">${ic('bell',20)}</span>
+    <div class="grow"><b class="sm">Hatırlatma: ${gunAd(yakin.o)} ${yakin.saat}</b><div class="xs ink2 mt4">${esc(yakin.konu)} · ${esc(k.ad)} · ${esc(yakin.yer)}</div></div>
+    <button class="btn btn-primary sm" data-a="takvim" data-v="${yakin.id}">${ic('cal',15)}</button></div>`;
+  return h.replace(/(<\/button>\s*)(?=\s*<div class="card mt16"|\s*<div class="sec-h")/, `$1${kart}`);
+};
+const _vKisi = vKisi;
+vKisi = function(id){
+  let h = _vKisi(id);
+  if (id !== 'ben') h = h.replace('data-a="sikayet" aria-label="Bildir"', `data-a="bildir-menu" data-v="${id}" aria-label="Bildir veya engelle"`);
+  return h;
+};
+const _profilAlt2 = profilAlt;
+profilAlt = () => _profilAlt2().replace('<div class="menu mt20">', `<div class="menu mt20">
+    ${S.admin ? `<button class="k-coral" data-a="push" data-v="yonetim"><i>${ic('shield',18)}</i><span class="grow">Yönetim paneli</span>${ic('right',18)}</button>` : ''}
+    <button class="k-blue" data-a="bize-yaz"><i>${ic('msg',18)}</i><span class="grow">Bize yaz · öneri ve sorun bildir</span>${ic('right',18)}</button>
+    <button data-a="link" data-v="kvkk.html"><i>${ic('lock',18)}</i><span class="grow">KVKK ve kullanım koşulları</span>${ic('right',18)}</button>`)
+  .replace('Uygulamayı ana ekrana ekle', 'Uygulamayı indir');
+const _ihtiyacKart = ihtiyacKart;
+ihtiyacKart = i => S.admin && !i.benimMi ? _ihtiyacKart(i).replace(/<\/div>\s*$/, `<button class="row mt12 xs b" style="gap:6px;color:#C0392B" data-a="iht-kaldir" data-v="${i.id}">${ic('x',13)} Yönetici: panodan kaldır</button></div>`) : _ihtiyacKart(i);
+
+let YON = null;
+function vYonetim(){
+  if (!S.admin) return backbar('Yönetim') + '<p class="muted">Bu sayfa sadece yöneticilere açık.</p>';
+  if (!YON) { SB.rpc('yonetim_ozet').then(r => { if (r.error) toast(trHata(r.error), 'info'); YON = r.data || {}; koru(render); }); return backbar('Yönetim paneli') + '<p class="muted">Yükleniyor…</p>'; }
+  const y = YON, t = (n, a) => `<div class="pcell" style="padding:14px"><b style="font-family:var(--head);font-size:26px;margin:0">${n}</b><div class="xs muted mt4">${a}</div></div>`;
+  const tarih = z => new Date(z).toLocaleString('tr-TR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+  return backbar('Yönetim paneli') + `
+  <div class="ppl" style="grid-template-columns:repeat(2,1fr)">${t(y.kullanici, 'kullanıcı')}${t(y.yetkinlik, 'yetkinlik')}${t(y.ders_tamam + '/' + y.bulusma, 'tamamlanan / tüm buluşma')}${t(y.mesaj, 'mesaj')}${t(y.ihtiyac_acik + ' · ' + y.ihtiyac_karsilanan, 'açık · karşılanan ihtiyaç')}${t(y.on_kayit, 'Kampüs+ ön kaydı')}</div>
+  <div class="sec-h"><h2>Onay bekleyen atölyeler</h2><span class="muted sm">${y.atolyeler.length}</span></div>
+  <div class="list" style="gap:8px">${y.atolyeler.map(a => `<div class="card"><b>${esc(a.baslik)}</b><div class="xs muted mt4">${esc(a.kim || '?')} · ${esc(KAT[a.kategori] ? KAT[a.kategori].ad : a.kategori)} · ${tarih(a.zaman)}</div>${a.aciklama ? `<p class="sm ink2 mt8">${esc(a.aciklama)}</p>` : ''}<div class="row mt12"><button class="btn btn-line sm grow" data-a="atolye-karar" data-v="${a.id}|0">Reddet</button><button class="btn btn-primary sm grow" data-a="atolye-karar" data-v="${a.id}|1">Onayla</button></div></div>`).join('') || '<p class="muted sm">Bekleyen atölye yok.</p>'}</div>
+  <div class="sec-h"><h2>Şikâyetler</h2><span class="muted sm">${y.sikayetler.length}</span></div>
+  <div class="list" style="gap:8px">${y.sikayetler.map(k => `<div class="card"><b class="sm">${esc(k.hedef || 'Silinmiş hesap')}</b> <span class="xs muted">· bildiren: ${esc(k.bildiren || '?')} · ${tarih(k.zaman)}</span><p class="sm ink2 mt8">${esc(k.neden)}</p><div class="row mt12">${k.hedef_id && PI[k.hedef_id] ? `<button class="btn btn-line sm grow" data-a="push" data-v="kisi" data-p="${k.hedef_id}">Profile bak</button>` : ''}<button class="btn btn-soft sm grow" data-a="sikayet-kapat" data-v="${k.id}">Kapat</button></div></div>`).join('') || '<p class="muted sm">Şikâyet yok.</p>'}</div>
+  <div class="sec-h"><h2>Geri bildirimler</h2><span class="muted sm">${y.geri_bildirim.length}</span></div>
+  <div class="card" style="padding:4px 16px">${y.geri_bildirim.map(g => `<div class="review"><div class="row between"><b class="sm">${esc(g.kim || 'Anonim')}</b><span class="xs muted">${tarih(g.zaman)}</span></div><p class="sm ink2 mt4" style="line-height:1.5">${esc(g.metin)}</p></div>`).join('') || '<p class="muted sm" style="padding:12px 0">Henüz geri bildirim yok.</p>'}</div>
+  <button class="btn btn-line full mt16" data-a="yonetim-yenile">${ic('refresh',16)} Yenile</button>`;
+}
+
+Object.assign(CA, {
+  takvim: v => { const d = S.dersler.find(x => x.id === v); if (d) { icsIndir(d); toast('Takvim dosyası indirildi; aç ve takvimine ekle', 'cal'); } },
+  kur: async () => {
+    if (matchMedia('(display-mode: standalone)').matches) { toast('Uygulama zaten yüklü', 'check'); return; }
+    if (kurIstemi) { kurIstemi.prompt(); const r = await kurIstemi.userChoice; kurIstemi = null; if (r.outcome === 'accepted') toast('Campus Takas ana ekranına eklendi', 'check'); return; }
+    sheet(`<h2>Uygulamayı indir</h2><p class="ink2 mt8" style="line-height:1.55">Campus Takas mağazaya gerek kalmadan telefonuna uygulama olarak eklenir; ikonuyla ana ekranda durur, tam ekran açılır.</p>
+      <div class="list mt16" style="gap:8px">
+      <div class="skill k-blue" style="align-items:flex-start;${iosMu() ? 'border-color:var(--accent)' : ''}"><span class="si">${ic('share',20)}</span><div><b class="sm">iPhone (Safari)</b><p class="sm ink2 mt4" style="line-height:1.5">1. Alttaki <b>Paylaş</b> düğmesine dokun<br>2. <b>Ana Ekrana Ekle</b>'yi seç<br>3. <b>Ekle</b>'ye dokun</p></div></div>
+      <div class="skill k-blue" style="align-items:flex-start"><span class="si">${ic('zap',20)}</span><div><b class="sm">Android (Chrome)</b><p class="sm ink2 mt4" style="line-height:1.5">Sağ üstteki <b>⋮</b> menüsünden <b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>'ye dokun.</p></div></div>
+      <div class="skill k-blue" style="align-items:flex-start"><span class="si">${ic('code',20)}</span><div><b class="sm">Bilgisayar (Chrome / Edge)</b><p class="sm ink2 mt4" style="line-height:1.5">Adres çubuğunun sağındaki <b>yükle</b> simgesine tıkla.</p></div></div></div>
+      <button class="btn btn-primary full mt20" data-a="kapat">Anladım</button>`);
+  },
+  'bildir-menu': v => sheet(`<h2>${esc(kisi(v).ad)}</h2><p class="ink2 mt8">Bu kişiyle ilgili bir sorun mu var?</p>
+    <div class="label">Şikâyet nedeni</div>
+    <div class="list" style="gap:8px">${['Uygunsuz mesaj ya da davranış','Sahte profil','Ders gerçekleşmedi ama onay istedi','Taciz ya da rahatsız etme','Diğer'].map(n => `<button class="goal ${UI.sikNeden === n ? 'on' : ''}" data-a="sik-neden" data-v="${esc(n)}" data-p="${v}"><i>${ic('flag',18)}</i><div class="grow sm b">${n}</div><span class="ck">${ic('check',14,3)}</span></button>`).join('')}</div>
+    <textarea class="input mt12" id="sik-not" placeholder="İstersen kısa bir açıklama ekle"></textarea>
+    <button class="btn btn-primary full mt16" data-a="sikayet-gonder" data-v="${v}" ${UI.sikNeden ? '' : 'disabled'}>Şikâyeti gönder</button>
+    <button class="btn full mt8" style="background:#FDECEC;color:#C0392B" data-a="engelle" data-v="${v}">${ic('x',16)} Engelle</button>
+    <p class="xs muted mt12" style="text-align:center;line-height:1.5">Engellediğin kişi seni göremez, sana mesaj ya da istek gönderemez. Şikâyetler gizli incelenir.</p>`),
+  'sik-neden': (v, el) => { UI.sikNeden = v; CA['bildir-menu'](el.dataset.p); },
+  'sikayet-gonder': async v => {
+    const not = ($('#sik-not') || {}).value || '';
+    const {error} = await SB.from('sikayetler').insert({bildiren:BEN, hedef:v, neden:(UI.sikNeden + (not.trim() ? ': ' + not.trim() : '')).slice(0, 500)});
+    if (error) throw error; UI.sikNeden = null; kapat(); toast('Şikâyetin iletildi; gizli olarak incelenecek', 'shield');
+  },
+  engelle: async v => {
+    if (!confirm(`${kisi(v).ad} engellensin mi? Birbirinizi göremeyecek ve mesajlaşamayacaksınız.`)) return;
+    const {error} = await SB.from('engeller').insert({engelleyen:BEN, engellenen:v}); if (error) throw error;
+    kapat(); UI.stack = []; UI.tab = 'home'; toast('Engellendi', 'shield'); await tazele(); render('fade');
+  },
+  'bize-yaz': () => sheet(`<h2>Bize yaz</h2><p class="ink2 mt8" style="line-height:1.5">Öneri, hata ya da hesabınla ilgili bir sorun… Ekibimiz okuyup dönüş yapar.</p>
+    <textarea class="input mt16" id="gb-metin" style="height:140px" placeholder="Mesajın"></textarea>
+    <button class="btn btn-primary full mt16" data-a="gb-gonder">Gönder</button>`),
+  'gb-gonder': async () => {
+    const m = ($('#gb-metin').value || '').trim(); if (!m) { toast('Bir şey yaz', 'info'); return; }
+    const {error} = await SB.from('geri_bildirim').insert({kullanici:BEN, metin:m.slice(0, 2000)}); if (error) throw error;
+    kapat(); toast('Teşekkürler! Mesajın ekibe ulaştı', 'check');
+  },
+  'yonetim-yenile': () => { YON = null; render(); },
+  'atolye-karar': async v => { const [id, o] = v.split('|'); const {error} = await SB.rpc('atolye_karar', {p_id:+id, p_onay:o === '1'}); if (error) throw error; toast(o === '1' ? 'Atölye yayında' : 'Atölye reddedildi'); YON = null; await tazele(); },
+  'sikayet-kapat': async v => { const {error} = await SB.rpc('sikayet_kapat', {p_id:+v}); if (error) throw error; YON = null; koru(render); },
+  'iht-kaldir': async v => { if (!confirm('Bu ihtiyaç panodan kaldırılsın mı?')) return; const i = IHT.find(x => x.id === v); const {error} = await SB.rpc('ihtiyac_kaldir', {p_id:i.dbid}); if (error) throw error; toast('Kaldırıldı'); await tazele(); },
+});
+CA.metin = v => { window.open(v === 'kvkk' ? 'kvkk.html' : 'kosullar.html', '_blank', 'noopener'); };
 
 /* ---------- başlangıç ---------- */
 (async function(){
