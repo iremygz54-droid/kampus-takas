@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="tr" data-tema="yesil">
+<html lang="tr" data-tema="lacivert">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>Yetenek Takas · Kampüsünün zaman bankası</title>
 <meta name="description" content="Bildiğini öğret, istediğini öğren. Para yok; 1 saat emek = 1 saat kredi. Ders, takas, çalışma arkadaşı, proje ekibi ve atölyeler.">
-<meta name="theme-color" content="#0F3D2E">
+<meta name="theme-color" content="#14213D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -23,11 +23,12 @@
 :root{
   --body:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
-  --blue:#2F6BFF;--blue-s:#E4EBFF;--blue-i:#1F4FD1;
-  --coral:#FF6B4A;--coral-s:#FFE6DF;--coral-i:#C7442A;
-  --violet:#7B5CFF;--violet-s:#EEE9FF;--violet-i:#5B3FD9;
-  --amber:#F2A81D;--amber-s:#FFF1D2;--amber-i:#8A5A00;
-  --green:#12A37A;--green-s:#DDF4EA;--green-i:#0B7A5A;
+  /* sade palet: lacivert + mercan; yeşil yalnızca 'başarı' durumları için */
+  --blue:#14213D;--blue-s:#E8EAF1;--blue-i:#14213D;
+  --coral:#FF6B4A;--coral-s:#FFE9E3;--coral-i:#C2401F;
+  --violet:#26386A;--violet-s:#E8EAF1;--violet-i:#14213D;
+  --amber:#FF6B4A;--amber-s:#FFE9E3;--amber-i:#C2401F;
+  --green:#2E7D5B;--green-s:#E3F0E9;--green-i:#246349;
   --gold:#E8A317;
 }
 :root[data-tema="yesil"]{
@@ -107,11 +108,8 @@ img{display:block}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
 .tag.acc{background:var(--accent-soft);color:var(--accent-ink)}
 .tag.pri{background:var(--soft);color:var(--primary)}
-.k-blue{--c:var(--blue);--cs:var(--blue-s);--ci:var(--blue-i)}
-.k-coral{--c:var(--coral);--cs:var(--coral-s);--ci:var(--coral-i)}
-.k-violet{--c:var(--violet);--cs:var(--violet-s);--ci:var(--violet-i)}
-.k-amber{--c:var(--amber);--cs:var(--amber-s);--ci:var(--amber-i)}
-.k-green{--c:var(--green);--cs:var(--green-s);--ci:var(--green-i)}
+.k-blue,.k-violet,.k-green{--c:#14213D;--cs:#E8EAF1;--ci:#14213D}
+.k-coral,.k-amber{--c:#FF6B4A;--cs:#FFE9E3;--ci:#C2401F}
 .tag.k{background:var(--cs);color:var(--ci)}
 .av{flex:none;border-radius:50%;background:var(--cs,var(--soft));position:relative;display:grid;place-items:center}
 .av img{width:100%;height:100%;border-radius:50%}
@@ -149,16 +147,16 @@ textarea.input{height:96px;padding:14px 16px;resize:none}
 .wallet .mini b{display:block;font-family:var(--head);font-size:18px;letter-spacing:-.02em}
 .wallet .mini span{font-size:10.5px;color:var(--on-primary-2);font-weight:700}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mode{position:relative;overflow:hidden;border-radius:22px;padding:14px;text-align:left;min-height:112px;background:var(--cs);color:var(--ci);display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
+.mode{position:relative;overflow:hidden;border-radius:22px;padding:14px;text-align:left;min-height:112px;background:var(--surface);border:1px solid var(--line);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
 .mode:active{transform:scale(.97)}
-.mode.big{grid-row:span 2;background:var(--c);color:#fff;min-height:234px}
+.mode.big{grid-row:span 2;background:var(--primary);border-color:var(--primary);color:#fff;min-height:234px}
 .mode.wide{grid-column:span 2;min-height:auto;flex-direction:row;align-items:center;gap:12px;background:var(--surface);color:var(--ink);border:1.5px dashed var(--line)}
-.mode .mi{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.65);display:grid;place-items:center;color:var(--c);flex:none}
+.mode .mi{width:40px;height:40px;border-radius:13px;background:var(--cs);display:grid;place-items:center;color:var(--c);flex:none}
 .mode.big .mi{background:rgba(255,255,255,.2);color:#fff}
 .mode.wide .mi{background:var(--surface-2);color:var(--ink)}
 .mode b{font-family:var(--head);font-weight:var(--head-w);letter-spacing:var(--head-ls);font-size:18px;display:block;line-height:1.1}
 .mode span.s{font-size:11.5px;font-weight:700;opacity:.8;display:block;margin-top:3px}
-.mode .wm{position:absolute;right:-18px;bottom:-18px;opacity:.12;color:currentColor}
+.mode .wm{position:absolute;right:-18px;bottom:-18px;opacity:.06;color:currentColor}
 .mode.big .wm{opacity:.18}
 .mode .art{position:absolute;right:12px;top:14px}
 .hscroll{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:4px 20px 6px;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none}
@@ -178,7 +176,7 @@ textarea.input{height:96px;padding:14px 16px;resize:none}
 .pc .head{height:90px;border-radius:18px;background:var(--cs);display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden}
 .pc .head img{width:88px;height:88px;margin-bottom:-6px}
 .pc .fit{position:absolute;top:8px;left:8px;font-size:11px;font-weight:800;background:#fff;color:var(--ci);padding:4px 8px;border-radius:999px}
-.plus-banner{margin-top:26px;width:100%;text-align:left;border-radius:26px;padding:18px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(120deg,#1B1530,#3B2A7A 55%,#7B5CFF)}
+.plus-banner{margin-top:26px;width:100%;text-align:left;border-radius:26px;padding:18px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(120deg,#0E1730,#14213D 55%,#2A3D73)}
 .plus-banner h3{font-size:22px}
 .plus-banner p{font-size:13px;opacity:.82;margin-top:6px;line-height:1.45;max-width:230px}
 .plus-banner .gem{position:absolute;right:14px;top:50%;transform:translateY(-50%);opacity:.9}
@@ -264,7 +262,7 @@ textarea.input{height:96px;padding:14px 16px;resize:none}
 .deck{position:relative;height:456px;margin-top:16px}
 .scard{position:absolute;inset:0;background:var(--surface);border:1px solid var(--line);border-radius:30px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(0,0,0,.3);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .35s var(--ease),opacity .35s;cursor:grab}
 .scard.back{transform:scale(.94) translateY(16px);opacity:.7}
-.scard .hd{height:190px;background:var(--cs);position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.scard .hd{height:190px;background:#E8EAF1;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .scard .hd img{width:178px;height:178px;margin-bottom:-14px;position:relative;pointer-events:none}
 .scard .hd .wm{position:absolute;left:-30px;top:-30px;color:var(--c);opacity:.13}
 .scard .fit{position:absolute;top:14px;left:14px;background:#fff;color:var(--ci);font-weight:800;font-size:12.5px;padding:6px 11px;border-radius:999px;display:flex;gap:5px;align-items:center}
@@ -300,7 +298,7 @@ textarea.input{height:96px;padding:14px 16px;resize:none}
 .inf span{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:flex;gap:5px;align-items:center}
 .inf b{display:block;margin-top:4px;font-size:14.5px}
 
-.plushero{background:linear-gradient(150deg,#141026,#2E2266 50%,#7B5CFF);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 20px 28px;border-radius:0 0 34px 34px;position:relative;overflow:hidden}
+.plushero{background:linear-gradient(150deg,#0E1730,#14213D 55%,#2A3D73);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 20px 28px;border-radius:0 0 34px 34px;position:relative;overflow:hidden}
 .plushero .iconbtn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#fff}
 .plushero h1{font-size:34px;margin-top:22px;position:relative}
 .plushero p{opacity:.8;margin-top:10px;line-height:1.5;font-size:14.5px;position:relative}
@@ -428,9 +426,7 @@ textarea.input{height:96px;padding:14px 16px;resize:none}
     <div><b style="font-size:16px">Telefonunda dene</b><p style="margin-top:6px;font-size:14px">Kameranla tara, uygulama<br>tarayıcında açılsın.</p></div>
   </div>
   <div class="tsw">
-    <button class="chip" data-a="tema" data-v="yesil">Orman & Limon</button>
-    <button class="chip" data-a="tema" data-v="lacivert">Lacivert & Mercan</button>
-    <a class="chip" href="is-modeli.html" style="text-decoration:none">İş modeli →</a>
+        <a class="chip" href="is-modeli.html" style="text-decoration:none">İş modeli →</a>
   </div>
 </aside>
 
@@ -700,7 +696,7 @@ function setTema(t){
   document.querySelectorAll('.desk [data-a=tema]').forEach(c=>c.classList.toggle('on', c.dataset.v===t));
 }
 const qp = new URLSearchParams(location.search);
-setTema(qp.get('tema') || localStorage.getItem('kampus-takas-tema') || 'yesil');
+setTema('lacivert');
 $('#desk-logo').innerHTML = ic('logo',22,2.2);
 $('#desk-modes').innerHTML = Object.values(MOD).map(m=>`<span class="tag k ${m.k}" style="font-size:12.5px;padding:7px 11px">${ic(m.ic,14)}${m.ad}</span>`).join('');
 
@@ -751,7 +747,7 @@ function vOnboard(){
     const chip = (s, x, y, delay) => `<span class="o chip ${kOf(s)}" style="left:${x}%;top:${y}%;animation-delay:${delay}s;display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-weight:800"><i>${ic(KAT[katOf(s)].ic,13,2.3)}</i>${s}</span>`;
     const avo = (id, x, y, delay, sz=54) => `<span class="o avo" style="left:${x}%;top:${y}%;animation-delay:${delay}s">${avatar(id,sz)}</span>`;
     return `<div class="ob dark">
-      <div class="row between" style="position:relative;z-index:1"><div class="logo"><i>${ic('logo',22,2.2)}</i>Yetenek Takas</div><button class="iconbtn" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:inherit" data-a="tema-cevir" aria-label="Temayı değiştir">${ic('palette',20)}</button></div>
+      <div class="row between" style="position:relative;z-index:1"><div class="logo"><i>${ic('logo',22,2.2)}</i>Yetenek Takas</div><span></span></div>
       <div class="orbit">
         <div class="core">${ic('clock',52,1.8)}</div>
         ${chip('Python',5,10,0)}${chip('İngilizce',56,3,.8)}${chip('Gitar',64,74,1.6)}${chip('Excel',6,76,2.2)}${chip('Figma',70,42,.4)}
@@ -1008,7 +1004,7 @@ function vKisi(id){
   const ortakIster = ben?[]:p.ister.filter(x=>benimSk().includes(x));
   return `<div class="prof-cover ${kk} dots-bg">
     <div class="row between" style="position:relative;z-index:1">${ben?`<span class="demo-pill" style="color:rgba(255,255,255,.9);border-color:rgba(255,255,255,.4)">${ic('info',12)}Tanıtım sürümü</span>`:`<button class="iconbtn" data-a="back">${ic('left',20)}</button>`}
-      <div class="row" style="gap:8px">${ben?`<button class="iconbtn" data-a="profil-duzenle" aria-label="Düzenle">${ic('edit',18)}</button><button class="iconbtn" data-a="tema-cevir" aria-label="Tema">${ic('palette',18)}</button>`:`<button class="iconbtn" data-a="paylas-kart" aria-label="Paylaş">${ic('share',18)}</button><button class="iconbtn" data-a="sikayet" aria-label="Bildir">${ic('flag',18)}</button>`}</div></div>
+      <div class="row" style="gap:8px">${ben?`<button class="iconbtn" data-a="profil-duzenle" aria-label="Düzenle">${ic('edit',18)}</button>`:`<button class="iconbtn" data-a="paylas-kart" aria-label="Paylaş">${ic('share',18)}</button><button class="iconbtn" data-a="sikayet" aria-label="Bildir">${ic('flag',18)}</button>`}</div></div>
     <span class="wm">${ic(ben?'logo':KAT[katOf(skl[0]?.ad)].ic,220,1.2)}</span>
   </div>
   <div class="prof-head ${kk}">
@@ -1049,11 +1045,6 @@ function vKisi(id){
 function profilAlt(){
   const tema = document.documentElement.dataset.tema;
   return `<button class="btn btn-line full mt16" data-a="paylas-kart">${ic('linkedin',18)} Yetkinlik kartını LinkedIn'de paylaş</button>
-  <div class="sec-h"><h2>Tema</h2></div>
-  <div class="themes">
-    <button class="th ${tema==='yesil'?'on':''}" data-a="tema" data-v="yesil"><div class="sw"><span style="background:#0F3D2E"></span><span style="background:#D7F45B"></span><span style="background:#F3F2EC;border:1px solid #ddd"></span></div><b class="sm">Orman & Limon</b></button>
-    <button class="th ${tema==='lacivert'?'on':''}" data-a="tema" data-v="lacivert"><div class="sw"><span style="background:#14213D"></span><span style="background:#FF6B4A"></span><span style="background:#F6F1E9;border:1px solid #ddd"></span></div><b class="sm">Lacivert & Mercan</b></button>
-  </div>
   <div class="menu mt20">
     <button class="k-green" data-a="push" data-v="cuzdan"><i>${ic('wallet',18)}</i><span class="grow">Zaman cüzdanı</span>${ic('right',18)}</button>
     <button class="k-violet" data-a="push" data-v="plus"><i>${ic('gem',18)}</i><span class="grow">Kampüs+</span>${ic('right',18)}</button>
@@ -1236,7 +1227,7 @@ function vAskida(){
   const a = ask();
   const destek = [['building','Nova Holding','Kurumsal destekçi',100],['building','Veriyol Analitik','Kurumsal destekçi',40],['users','Yetenek Takas öğrencileri','61 kişi saatini bıraktı',48+a.bagisim]];
   return backbar('Askıda Burs') + `
-  <section class="k-amber" style="border-radius:30px;padding:22px 20px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(140deg,#F2A81D,#E0701B 60%,#C7442A)">
+  <section class="k-amber" style="border-radius:30px;padding:22px 20px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(140deg,#FF7A5C,#FF6B4A 50%,#C2401F)">
     <span style="position:absolute;right:-30px;top:-20px;opacity:.18">${ic('heart',190,1.4)}</span>
     <div class="xs b" style="letter-spacing:.08em;text-transform:uppercase;opacity:.85;position:relative">Şu an askıda</div>
     <div style="font-family:var(--head);font-weight:var(--head-w);font-size:60px;letter-spacing:-.04em;line-height:1;margin-top:6px;position:relative">${fmt(a.havuz)} <small style="font-family:var(--body);font-size:16px;font-weight:700;letter-spacing:0">saat</small></div>
