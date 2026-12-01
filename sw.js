@@ -1,4 +1,4 @@
-const C='kampus-takas-v1';
+const C='campus-takas-v3';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','icon-192.png','manifest.webmanifest'])))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{ if(e.request.method!=='GET') return;

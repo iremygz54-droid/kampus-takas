@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>Yetenek Takas · Kampüsünün zaman bankası</title>
+<title>Campus Takas · Kampüsünün zaman bankası</title>
 <meta name="description" content="Bildiğini öğret, istediğini öğren. Para yok; 1 saat emek = 1 saat kredi. Ders, takas, çalışma arkadaşı, proje ekibi ve atölyeler.">
 <meta name="theme-color" content="#14213D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Yetenek Takas">
-<meta property="og:title" content="Yetenek Takas">
+<meta name="apple-mobile-web-app-title" content="Campus Takas">
+<meta property="og:title" content="Campus Takas">
 <meta property="og:description" content="Bildiğini öğret, istediğini öğren. Kampüsünün zaman bankası.">
 <meta property="og:image" content="og.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -479,7 +479,7 @@ textarea.input{height:96px;padding:14px 16px;resize:none}
 <body>
 
 <aside class="desk">
-  <div class="logo"><i id="desk-logo"></i>Yetenek Takas</div>
+  <div class="logo"><i id="desk-logo"></i>Campus Takas</div>
   <h1>Bildiğini öğret,<br><em>istediğini öğren.</em></h1>
   <p>Kampüsünün zaman bankası. Bir saat ders verirsin, bir saat ders alırsın; para yok. Yetenek takası yap, çalışma arkadaşı ya da proje ekibi bul, atölyelere katıl.</p>
   <div class="dnasil">
@@ -488,7 +488,7 @@ textarea.input{height:96px;padding:14px 16px;resize:none}
     <div><b>3</b><div><strong>Eşleş, öğret, öğren</strong><span>Her saat ders 1 saat kredi; +2 saat hediye ile başla</span></div></div>
   </div>
   <div class="row" style="gap:18px;margin-top:30px;flex-wrap:wrap">
-    <div class="qrbox" style="margin-top:0"><img src="qr.png" alt="Yetenek Takas QR kodu" onerror="this.parentNode.style.display='none'"><div><b style="font-size:15px">Telefonunda aç</b><p style="margin-top:6px;font-size:13.5px">Kameranla tara,<br>ana ekrana ekle.</p></div></div>
+    <div class="qrbox" style="margin-top:0"><img src="qr.png" alt="Campus Takas QR kodu" onerror="this.parentNode.style.display='none'"><div><b style="font-size:15px">Telefonunda aç</b><p style="margin-top:6px;font-size:13.5px">Kameranla tara,<br>ana ekrana ekle.</p></div></div>
     <a class="chip" href="is-modeli.html" style="text-decoration:none">İş modeli →</a>
   </div>
 </aside></aside>
@@ -500,9 +500,11 @@ textarea.input{height:96px;padding:14px 16px;resize:none}
   <div class="toast" id="toast"></div>
 </div>
 
+<script>window.CANLI = true;</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 /* =========================================================
-   Yetenek Takas · v2 tanıtım sürümü
+   Campus Takas · v2 tanıtım sürümü
    Veriler örnektir; durum bu cihazda (localStorage) tutulur.
    Gerçek sürümde aynı işlevler Supabase'e bağlanır (bkz. supabase/sema.sql).
    ========================================================= */
@@ -645,9 +647,9 @@ const P = [
 const PI = Object.fromEntries(P.map(p=>[p.id,p]));
 const AVSEC = ['selin','ayse','ipek','burak','defne','kaan','lara','ozan','su','yigit','ada','efe'];
 const KS = ['k-blue','k-coral','k-violet','k-amber','k-green'];
-const anaK = p => kOf(p.sk[0].ad);
-const ortPuan = p => { const r=p.sk.filter(s=>s.puan&&s.ders); return r.length? r.reduce((a,s)=>a+s.puan*s.ders,0)/r.reduce((a,s)=>a+s.ders,0) : 0; };
-const toplamDers = p => p.sk.reduce((a,s)=>a+s.ders,0);
+var anaK = p => kOf((p.sk[0]?p.sk[0].ad:""));
+var ortPuan = p => { const r=p.sk.filter(s=>s.puan&&s.ders); return r.length? r.reduce((a,s)=>a+s.puan*s.ders,0)/r.reduce((a,s)=>a+s.ders,0) : 0; };
+var toplamDers = p => p.sk.reduce((a,s)=>a+s.ders,0);
 
 /* ---------- atölyeler ---------- */
 const E = [
@@ -663,8 +665,8 @@ const YORUM = [['Ece','Gerçekten sabırlı, anlamadığım yeri üç farklı ş
 const YERLER = [{id:'kut',ad:'Merkez Kütüphane',alt:'Grup çalışma odaları',ic:'book'},{id:'om',ad:'Öğrenci Merkezi',alt:'Zemin kat ortak alan',ic:'users'},{id:'online',ad:'Online',alt:'Meet / Zoom bağlantısı',ic:'video'},{id:'kafe',ad:'Kampüs Kahvecisi',alt:'Partner · %20 indirim',ic:'coffee'}];
 const PARTNER = [{id:'kahve',ad:'Kampüs Kahvecisi',alt:'Ders buluşmalarında tüm içeceklerde',deger:'%20',ic:'coffee',kod:'TAKAS20',k:'k-amber'},{id:'kirtasiye',ad:'Nokta Kırtasiye',alt:'Fotokopi ve ders notu çıktılarında',deger:'%15',ic:'book',kod:'NOKTA15',k:'k-blue'},{id:'kitap',ad:'Sayfa Kitabevi',alt:'Akademik kitaplarda',deger:'%10',ic:'gift',kod:'SAYFA10',k:'k-coral'}];
 const GUN = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
-const gunAd = o => o===0?'Bugün':o===1?'Yarın':GUN[(new Date().getDay()+o)%7];
-const gunKisa = o => o===0?'BUGÜN':o===1?'YARIN':GUN[(new Date().getDay()+o)%7].slice(0,3).toLocaleUpperCase('tr');
+var gunAd = o => o===0?'Bugün':o===1?'Yarın':GUN[(new Date().getDay()+o)%7];
+var gunKisa = o => o===0?'BUGÜN':o===1?'YARIN':GUN[(new Date().getDay()+o)%7].slice(0,3).toLocaleUpperCase('tr');
 const SLOTLAR = [[1,'14:00'],[1,'17:30'],[2,'11:00'],[3,'13:00'],[4,'16:00']];
 const fmt = n => (Math.round(n*10)/10).toString().replace('.',',');
 const p1 = n => n.toFixed(1).replace('.',',');
@@ -673,7 +675,7 @@ const ilk = ad => (ad||'').split(' ')[0];
 /* ---------- durum ---------- */
 const KEY = 'kampus-takas-v2';
 let S = JSON.parse(localStorage.getItem(KEY)||'null') || {onboarded:false};
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+var save = () => localStorage.setItem(KEY, JSON.stringify(S));
 let UI = {tab:'home', stack:[], ob:0, seg:'yaklasan', kseg:'kisi', q:'', kat:null, mod:'ders', draft:{}, ilan:{}, typing:false, plan:'ay'};
 const GUNLUK_HAK = 10;
 
@@ -712,8 +714,8 @@ function seed(o){
   };
   save();
 }
-const emanet = () => S.dersler.filter(d=>d.yon==='alan' && d.tip==='ders' && ['giden','yaklasan','onay'].includes(d.durum)).reduce((a,d)=>a+d.sure,0);
-const kullanilabilir = () => S.kredi - emanet();
+var emanet = () => S.dersler.filter(d=>d.yon==='alan' && d.tip==='ders' && ['giden','yaklasan','onay'].includes(d.durum)).reduce((a,d)=>a+d.sure,0);
+var kullanilabilir = () => S.kredi - emanet();
 const altLimit = () => S.plus ? -3 : 0;
 const gelenTalep = () => S.dersler.filter(d=>d.durum==='talep');
 const okunmamisSay = () => Object.values(S.okunmamis||{}).reduce((a,b)=>a+b,0);
@@ -729,7 +731,7 @@ function nedenler(p, mod){
   else {
     if(verir.length) r.push(['book',`Sana ${verir[0]} öğretebilir`]);
     if(ister.length) r.push(['swap',`Senden ${ister[0]} öğrenmek istiyor`]);
-    if(!r.length) r.push(['spark',`${p.sk[0].ad} alanında ${toplamDers(p)} ders verdi`]);
+    if(!r.length) r.push(['spark',`${(p.sk[0]?p.sk[0].ad:"")} alanında ${toplamDers(p)} ders verdi`]);
   }
   if(p.bolum===S.bolum) r.push(['users','Aynı bölümdesiniz']);
   return r.slice(0,3);
@@ -796,7 +798,7 @@ function after(){
 function renderTab(){
   if(!S.onboarded || !S.basladi) return;
   const t = (id,label,icon,dot) => `<button class="tab ${UI.tab===id?'on':''}" data-a="tab" data-v="${id}">${ic(icon,24,UI.tab===id?2.3:1.9)}${label}${dot?'<span class="dot"></span>':''}</button>`;
-  $('#tabbar').innerHTML = `<div class="side-logo"><i>${ic('logo',20,2.2)}</i>Yetenek Takas</div>` + t('home','Ana Sayfa','home') + t('kesfet','Keşfet','search') +
+  $('#tabbar').innerHTML = `<div class="side-logo"><i>${ic('logo',20,2.2)}</i>Campus Takas</div>` + t('home','Ana Sayfa','home') + t('kesfet','Keşfet','search') +
     `<button class="tab-mid ${UI.tab==='esles'?'on':''}" data-a="tab" data-v="esles"><span class="b">${ic('spark',26,2.2)}</span>Eşleş</button>` +
     t('plan','Planım','cal', gelenTalep().length>0) + t('profil','Profil','user') +
     `<div class="side-alt"><button class="side-kart" data-a="push" data-v="askida">${ic('heart',18)}<span>Askıda Burs</span></button><button class="side-kart" data-a="push" data-v="plus">${ic('gem',18)}<span>Kampüs+</span></button><button class="side-ben" data-a="tab" data-v="profil">${avatar('ben',36)}<span class="ell">${esc(S.ad)}</span></button></div>`;
@@ -813,7 +815,7 @@ function vOnboard(){
     const chip = (s, x, y, delay) => `<span class="o chip ${kOf(s)}" style="left:${x}%;top:${y}%;animation-delay:${delay}s;display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-weight:800"><i>${ic(KAT[katOf(s)].ic,13,2.3)}</i>${s}</span>`;
     const avo = (id, x, y, delay, sz=54) => `<span class="o avo" style="left:${x}%;top:${y}%;animation-delay:${delay}s">${avatar(id,sz)}</span>`;
     return `<div class="ob dark">
-      <div class="row between" style="position:relative;z-index:1"><div class="logo"><i>${ic('logo',22,2.2)}</i>Yetenek Takas</div><span></span></div>
+      <div class="row between" style="position:relative;z-index:1"><div class="logo"><i>${ic('logo',22,2.2)}</i>Campus Takas</div><span></span></div>
       <div class="orbit">
         <div class="core">${ic('clock',52,1.8)}</div>
         ${chip('Python',5,10,0)}${chip('İngilizce',56,3,.8)}${chip('Gitar',64,74,1.6)}${chip('Excel',6,76,2.2)}${chip('Figma',70,42,.4)}
@@ -829,7 +831,6 @@ function vOnboard(){
       <div class="acts">
         <button class="btn btn-accent full" data-a="auth" data-v="kayit">Kayıt ol · ücretsiz</button>
         <button class="btn btn-glass full" data-a="auth" data-v="giris">Zaten hesabım var · Giriş yap</button>
-        <button class="fine" data-a="hizli" style="text-decoration:underline;text-underline-offset:3px">Kayıt olmadan örnek hesapla gez</button>
       </div>
     </div>`;
   }
@@ -839,7 +840,7 @@ function vOnboard(){
     <div class="row between"><button class="iconbtn geri-mob" data-a="ob" data-v="0">${ic('left',20)}</button>${kayit?steps(1):'<span></span>'}<span style="width:42px"></span></div>
     <div class="seg" style="margin-top:20px"><button class="${kayit?'on':''}" data-a="auth" data-v="kayit">Kayıt ol</button><button class="${kayit?'':'on'}" data-a="auth" data-v="giris">Giriş yap</button></div>
     <h1 class="mid" style="margin-top:22px">${kayit?'Hesabını oluştur':'Tekrar hoş geldin'}</h1>
-    <p class="ink2 mt8" style="line-height:1.5">${kayit?'Yetenek Takas sadece üniversite öğrencilerine açık. Kayıt 1 dakika sürer, ardından profilini 3 adımda oluşturursun.':'Okul e-postan ve şifrenle giriş yap.'}</p>
+    <p class="ink2 mt8" style="line-height:1.5">${kayit?'Campus Takas sadece üniversite öğrencilerine açık. Kayıt 1 dakika sürer, ardından profilini 3 adımda oluşturursun.':'Okul e-postan ve şifrenle giriş yap.'}</p>
     ${kayit?`<div class="bilgi mt16">
       <div>${ic('shield',16)}<span><b>Okul e-postası şart:</b> sadece <b>.edu.tr</b> uzantılı adresler kabul edilir.</span></div>
       <div>${ic('gift',16)}<span><b>+2 saat hediye:</b> ilk dersini hiçbir şey öğretmeden alabilirsin.</span></div>
@@ -853,7 +854,7 @@ function vOnboard(){
     <div id="err"></div>
     <div style="margin-top:auto;padding-top:22px"><button class="btn btn-primary full" data-a="auth-gonder">${kayit?'Hesabımı oluştur':'Giriş yap'}</button>
     <p class="xs muted mt12" style="text-align:center">${kayit?`Hesabın var mı? <button class="b" style="color:var(--accent-ink)" data-a="auth" data-v="giris">Giriş yap</button>`:`Hesabın yok mu? <button class="b" style="color:var(--accent-ink)" data-a="auth" data-v="kayit">Kayıt ol</button>`}</p>
-    <p class="xs muted mt8" style="text-align:center"><button data-a="hizli" style="text-decoration:underline;text-underline-offset:3px">Kayıt olmadan örnek hesapla gez</button></p></div>
+</div>
   </div>`;
   }
   if(st===3){
@@ -1003,13 +1004,13 @@ function liste(){
     return r.length ? `<div class="list">${r.map(e=>evKart(e,true)).join('')}</div>` : bos('ticket','Bu aramada atölye yok','Kendi atölyeni düzenleyip kredi kazanabilirsin.','Atölye düzenle','ilan');
   }
   if(UI.kseg==='ders'){
-    const r = P.flatMap(p=>p.sk.filter(s=>s.ders>0).map(s=>({p,s}))).filter(({p,s})=>(!UI.kat||katOf(s.ad)===UI.kat) && has((s.baslik||s.ad)+' '+p.ad+' '+s.ad));
+    const r = P.flatMap(p=>p.sk.map(s=>({p,s}))).filter(({p,s})=>(!UI.kat||katOf(s.ad)===UI.kat) && has((s.baslik||s.ad)+' '+p.ad+' '+s.ad));
     if(!r.length) return bos('search',`“${esc(UI.q)}” için henüz ders yok`,'Bu konuyu bilen biri yakında katılabilir. Sen de öğretmeye başlayabilirsin.','Ders ilanı ver','ilan');
-    return `<div class="xs muted b" style="margin-bottom:10px;letter-spacing:.04em;text-transform:uppercase">${r.length} ders</div><div class="list">${r.map(({p,s})=>`<button class="item ${kOf(s.ad)}" data-a="push" data-v="kisi" data-p="${p.id}">${avatar(p.id,50,{v:1})}<div class="grow"><h3>${esc(s.baslik||s.ad+' dersi')}</h3><div class="sm muted mt4 ell">${esc(p.ad)} · ${esc(p.bolum)}</div><div class="row mt8" style="gap:6px;flex-wrap:wrap"><span class="stars">${ic('star',14)}${p1(s.puan||4.5)}</span><span class="xs muted">(${s.ders} ders)</span><span class="tag k">${lvl(s.lv)} ${LV[s.lv]}</span></div></div><div class="price"><b>1</b>saat</div></button>`).join('')}</div>`;
+    return `<div class="xs muted b" style="margin-bottom:10px;letter-spacing:.04em;text-transform:uppercase">${r.length} ders</div><div class="list">${r.map(({p,s})=>`<button class="item ${kOf(s.ad)}" data-a="push" data-v="kisi" data-p="${p.id}">${avatar(p.id,50,{v:1})}<div class="grow"><h3>${esc(s.baslik||s.ad+' dersi')}</h3><div class="sm muted mt4 ell">${esc(p.ad)} · ${esc(p.bolum)}</div><div class="row mt8" style="gap:6px;flex-wrap:wrap"><span class="stars">${ic('star',14)}${s.puan?p1(s.puan):'Yeni'}</span><span class="xs muted">(${s.ders} ders)</span><span class="tag k">${lvl(s.lv)} ${LV[s.lv]}</span></div></div><div class="price"><b>1</b>saat</div></button>`).join('')}</div>`;
   }
   const r = P.filter(p=>(!UI.kat||p.sk.some(s=>katOf(s.ad)===UI.kat)) && has(p.ad+' '+p.bolum+' '+p.sk.map(s=>s.ad).join(' ')));
   if(!r.length) return bos('users','Kimse bulunamadı','Farklı bir konu ya da isimle dene.');
-  return `<div class="ppl">${r.map(p=>`<button class="pcell ${anaK(p)}" data-a="push" data-v="kisi" data-p="${p.id}">${avatar(p.id,72,{v:1})}<b class="ell">${esc(p.ad)}</b><div class="xs muted mt4 ell">${esc(p.bolum)}</div><div class="row mt8" style="gap:4px;justify-content:center;flex-wrap:wrap">${p.sk.map(s=>`<span class="tag k ${kOf(s.ad)}" style="font-size:10.5px;padding:4px 7px">${esc(s.ad)}</span>`).join('')}</div><div class="stars mt8" style="justify-content:center;font-size:12px">${ic('star',12)}${p1(ortPuan(p))} <span class="muted" style="font-weight:600">· ${toplamDers(p)} ders</span></div></button>`).join('')}</div>`;
+  return `<div class="ppl">${r.map(p=>`<button class="pcell ${anaK(p)}" data-a="push" data-v="kisi" data-p="${p.id}">${avatar(p.id,72,{v:1})}<b class="ell">${esc(p.ad)}</b><div class="xs muted mt4 ell">${esc(p.bolum)}</div><div class="row mt8" style="gap:4px;justify-content:center;flex-wrap:wrap">${p.sk.map(s=>`<span class="tag k ${kOf(s.ad)}" style="font-size:10.5px;padding:4px 7px">${esc(s.ad)}</span>`).join('')}</div><div class="stars mt8" style="justify-content:center;font-size:12px">${ic('star',12)}${(ortPuan(p)?p1(ortPuan(p)):'Yeni')} <span class="muted" style="font-weight:600">· ${toplamDers(p)} ders</span></div></button>`).join('')}</div>`;
 }
 function bos(i,b,t,btn,push){ return `<div class="empty"><div class="ill">${ic(i,40,1.6)}</div><b>${b}</b><p class="mt8" style="line-height:1.5">${t}</p>${btn?`<button class="btn btn-primary sm mt16" data-a="push" data-v="${push}">${btn}</button>`:''}</div>`; }
 
@@ -1027,10 +1028,10 @@ function vEsles(){
     <div class="hd"><span class="wm">${ic(MOD[UI.mod].ic,220,1.2)}</span><span class="fit">${ic('spark',13)} %${uyum(p,UI.mod)} uyum</span><img src="${p.av}.svg" alt="" draggable="false"></div>
     <div class="bd">
       <div class="row between"><h2 class="ell">${esc(p.ad)}</h2>${p.onayli?`<span class="tag k">${ic('award',13)}Onaylı</span>`:''}</div>
-      <div class="sm muted mt4">${esc(p.bolum)} · ${p.sinif}. sınıf · <span class="stars" style="font-size:12.5px">${ic('star',12)}${p1(ortPuan(p))}</span></div>
+      <div class="sm muted mt4">${esc(p.bolum)} · ${p.sinif}. sınıf · <span class="stars" style="font-size:12.5px">${ic('star',12)}${(ortPuan(p)?p1(ortPuan(p)):'Yeni')}</span></div>
       <div class="row mt12" style="gap:6px;flex-wrap:wrap">${p.sk.map(s=>`<span class="tag k ${kOf(s.ad)}">${esc(s.ad)} ${lvl(s.lv)}</span>`).join('')}</div>
       <div class="why ${MOD[UI.mod].k}">${nedenler(p,UI.mod).map(([i,t])=>`<div><i>${ic(i,13,2.4)}</i><span class="ell">${esc(t)}</span></div>`).join('')}</div>
-      <p class="sm ink2 mt12" style="line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">“${esc(p.bio)}”</p>
+      ${p.bio?`<p class="sm ink2 mt12" style="line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">“${esc(p.bio)}”</p>`:''}
     </div>
   </div>`;
   return ust + `<div class="deck ${m.k}" id="deck">${d[1]?kart(d[1],true):''}${kart(d[0])}</div>
@@ -1079,21 +1080,21 @@ function vKisi(id){
   const toplam = ben ? S.verilen : toplamDers(p);
   const puan = ben ? (S.puanlar.length? S.puanlar.reduce((a,b)=>a+b,0)/S.puanlar.length : 0) : ortPuan(p);
   const ilerle = Math.min(5, S.verilen);
-  const yorumlar = ben ? [] : [0,1,2].map(i=>YORUM[(P.indexOf(p)+i)%YORUM.length]);
+  const yorumlar = ben ? [] : (p.yorumlar||[]);
   const ortakVerir = ben?[]:p.sk.filter(s=>S.ogren.includes(s.ad)).map(s=>s.ad);
   const ortakIster = ben?[]:p.ister.filter(x=>benimSk().includes(x));
   return `<div class="prof-cover ${kk} dots-bg">
-    <div class="row between" style="position:relative;z-index:1">${ben?`<span class="demo-pill" style="color:rgba(255,255,255,.9);border-color:rgba(255,255,255,.4)">${ic('info',12)}Tanıtım sürümü</span>`:`<button class="iconbtn" data-a="back">${ic('left',20)}</button>`}
+    <div class="row between" style="position:relative;z-index:1">${ben?`<span></span>`:`<button class="iconbtn" data-a="back">${ic('left',20)}</button>`}
       <div class="row" style="gap:8px">${ben?`<button class="iconbtn" data-a="profil-duzenle" aria-label="Düzenle">${ic('edit',18)}</button>`:`<button class="iconbtn" data-a="paylas-kart" aria-label="Paylaş">${ic('share',18)}</button><button class="iconbtn" data-a="sikayet" aria-label="Bildir">${ic('flag',18)}</button>`}</div></div>
     <span class="wm">${ic(ben?'logo':KAT[katOf(skl[0]?.ad)].ic,220,1.2)}</span>
   </div>
   <div class="prof-head ${kk}">
-    <div class="row between" style="align-items:flex-end">${avatar(id,104,{v:1})}${ben?(S.plus?`<span class="tag" style="background:var(--violet-s);color:var(--violet-i)">${ic('gem',13)} Kampüs+</span>`:''):`<span class="tag">${ic('clock',12)} ${p.yanit} yanıt</span>`}</div>
+    <div class="row between" style="align-items:flex-end">${avatar(id,104,{v:1})}${ben?(S.plus?`<span class="tag" style="background:var(--violet-s);color:var(--violet-i)">${ic('gem',13)} Kampüs+</span>`:''):(p.yanit?`<span class="tag">${ic('clock',12)} ${p.yanit} yanıt</span>`:'')}</div>
     <h1>${esc(p.ad)}</h1>
     <div class="sm ink2 mt4">${esc(p.bolum||'Öğrenci')}${p.sinif?` · ${p.sinif}. sınıf`:''}</div>
     <div class="row mt12" style="gap:6px;flex-wrap:wrap">${p.onayli?`<span class="tag acc">${ic('award',13)}Onaylı Mentor</span>`:''}<span class="tag pri">${ic('shield',13)}edu.tr doğrulandı</span></div>
     ${(ben?S.bio:p.bio)?`<p class="ink2 mt12" style="line-height:1.55;font-size:14.5px">${esc(ben?S.bio:p.bio)}</p>`:''}
-    <div class="pstats"><div><b>${fmt(toplam)}</b><span>${ben?'saat verdin':'ders verdi'}</span></div><div><b>${puan?p1(puan):'—'}</b><span>puan</span></div><div><b>${skl.length}</b><span>yetkinlik</span></div><div><b>${ben?fmt(S.kredi):Math.round(toplam*1.4)}</b><span>${ben?'saat bakiye':'saat paylaştı'}</span></div></div>
+    <div class="pstats"><div><b>${fmt(toplam)}</b><span>${ben?'saat verdin':'ders verdi'}</span></div><div><b>${puan?p1(puan):'—'}</b><span>puan</span></div><div><b>${skl.length}</b><span>yetkinlik</span></div><div><b>${ben?fmt(S.kredi):(p.yorumlar||[]).length}</b><span>${ben?'saat bakiye':'yorum'}</span></div></div>
 
     ${!ben&&(ortakVerir.length||ortakIster.length)?`<div class="card mt16 row" style="background:var(--coral-s);border-color:transparent;color:var(--coral-i);gap:12px">${ic('swap',24)}<div class="sm b" style="line-height:1.45">${ortakVerir.length&&ortakIster.length?`Birebir takas mümkün! Sen ${esc(ortakIster[0])} öğret, ${esc(ilk(p.ad))} sana ${esc(ortakVerir[0])} öğretsin.`:ortakVerir.length?`${esc(ilk(p.ad))}, öğrenmek istediğin ${esc(ortakVerir[0])} konusunu öğretiyor.`:`${esc(ilk(p.ad))} senden ${esc(ortakIster[0])} öğrenmek istiyor.`}</div></div>`:''}
 
@@ -1134,7 +1135,7 @@ function profilAlt(){
     <button data-a="kur"><i>${ic('share',18)}</i><span class="grow">Uygulamayı ana ekrana ekle</span>${ic('right',18)}</button>
     <button data-a="sifirla"><i>${ic('refresh',18)}</i><span class="grow">Demoyu baştan başlat</span>${ic('right',18)}</button>
   </div>
-  <p class="xs muted mt20" style="text-align:center;line-height:1.5">Yetenek Takas · Uygulamalı Girişimcilik projesi<br>Bu tanıtım sürümündeki kişiler ve dersler örnektir.</p>`;
+  <p class="xs muted mt20" style="text-align:center;line-height:1.5">Campus Takas · Uygulamalı Girişimcilik projesi</p>`;
 }
 
 /* ---------- planım ---------- */
@@ -1164,7 +1165,7 @@ function vChat(id){
   const k = kisi(id); S.okunmamis=S.okunmamis||{}; S.okunmamis[id]=0; save();
   const l = S.mesaj[id]||[];
   return `<div class="chat">
-    <div class="chat-head"><button class="iconbtn" data-a="back">${ic('left',20)}</button>${avatar(id,42,{v:1})}<div class="grow"><b>${esc(k.ad)}</b><div class="xs muted">${esc(k.sk[0].ad)} · genelde ${esc(k.yanit||'kısa sürede')} içinde yanıtlar</div></div><button class="iconbtn" data-a="push" data-v="kisi" data-p="${id}">${ic('user',18)}</button></div>
+    <div class="chat-head"><button class="iconbtn" data-a="back">${ic('left',20)}</button>${avatar(id,42,{v:1})}<div class="grow"><b>${esc(k.ad)}</b><div class="xs muted">${esc((k.sk[0]?k.sk[0].ad:""))} · genelde ${esc(k.yanit||'kısa sürede')} içinde yanıtlar</div></div><button class="iconbtn" data-a="push" data-v="kisi" data-p="${id}">${ic('user',18)}</button></div>
     <div class="chat-safe">${ic('shield',16)}İlk buluşmaları kampüs içindeki ortak alanlarda yapın.</div>
     <div class="msgs" id="msgs">${l.length?'':`<div class="empty">${avatar(id,72).replace('class="av','style="margin:0 auto" class="av')}<p class="mt12">${esc(ilk(k.ad))} ile sohbete başla.</p></div>`}${l.map(m=>`<div class="bub ${m.b?'me':'them'}">${esc(m.t)}</div>`).join('')}${UI.typing===id?'<div class="typing"><span></span><span></span><span></span></div>':''}</div>
     <form class="composer" data-f="gonder" data-v="${id}"><input id="mi" placeholder="Mesaj yaz…" autocomplete="off"><button type="submit" aria-label="Gönder">${ic('send',20)}</button></form>
@@ -1216,8 +1217,8 @@ function vPlus(){
       <button class="plan ${UI.plan==='yil'?'on':''}" data-a="plan-sec" data-v="yil"><span class="xs b" style="color:var(--violet)">YILLIK · %37 KAZANÇ</span><b>299 ₺</b><span class="xs muted">≈ 24,90 ₺ / ay</span></button>
     </div>
     <div class="card mt16" style="padding:2px 16px">${perks.map(([i,t,d])=>`<div class="perk"><i>${ic(i,19)}</i><div><b class="sm">${t}</b><div class="xs muted mt4" style="line-height:1.45">${d}</div></div></div>`).join('')}</div>
-    <button class="btn full mt20" style="background:var(--violet);color:#fff" data-a="plus-al">${S.plus?ic('check',18,2.6)+' Plus üyeliğin aktif':'7 gün ücretsiz dene'}</button>
-    <p class="xs muted mt12" style="text-align:center;line-height:1.5">Tanıtım sürümünde ödeme alınmaz; deneme anında açılır.<br>Ders takası ve temel eşleşme her zaman ücretsizdir.</p>
+    <button class="btn full mt20" style="background:var(--violet);color:#fff" data-a="plus-al">${S.plus?ic('check',18,2.6)+' Plus üyeliğin aktif':'Ön kayıt ol'}</button>
+    <p class="xs muted mt12" style="text-align:center;line-height:1.5">Kampüs+ çok yakında; ön kayıt olanlara ilk ay ücretsiz.<br>Ders takası ve temel eşleşme her zaman ücretsizdir.</p>
   </div>`;
 }
 function vAtolye(id){
@@ -1245,7 +1246,7 @@ function vAtolye(id){
   </div>
   <div class="sticky ${k}"><button class="btn grow" style="${katil?'background:var(--surface-2);color:var(--ink)':'background:var(--c);color:#fff'}" data-a="atolye-katil" data-v="${id}">${katil?`${ic('check',18,2.6)} Katılıyorsun · iptal et`:`${e.ucret?e.ucret+' kredi ile katıl':'Ücretsiz katıl'}`}</button></div>`;
 }
-const ask = () => S.askida || (S.askida = {havuz:148, bagisim:0, aldim:0});
+var ask = () => S.askida || (S.askida = {havuz:148, bagisim:0, aldim:0});
 function askidaKart(){
   const a = ask();
   return `<button class="card mt16 row k-amber" style="width:100%;text-align:left;gap:14px;background:linear-gradient(120deg,var(--amber-s),#fff 70%);border-color:transparent" data-a="push" data-v="askida">
@@ -1271,8 +1272,8 @@ const IHT = [
   {id:'i9', tur:'ulasim', baslik:'Aylık ulaşım kartı yüklemesi', kim:'Hemşirelik · 3. sınıf', not:'Staj hastanesi uzak, bu ay kartımı dolduramadım.', miktar:1, oncekiGelen:0, o:3},
   {id:'i3', tur:'ders', baslik:'Python', kim:'Grafik Tasarım · 1. sınıf', not:'Zorunlu programlama dersi için temel lazım; özel derse bütçem yok.', miktar:2, oncekiGelen:0, o:3},
 ];
-const ihtiyaclar = () => [...(ask().benim||[]).map(x=>x.tur?x:Object.assign(x,{tur:'ders',baslik:x.konu,miktar:x.saat})), ...IHT].filter(i=>!UI.ihtF || i.tur===UI.ihtF);
-const gelen = i => (i.benimMi ? i.gelen||0 : i.oncekiGelen + ((ask().destek||{})[i.id]||0));
+var ihtiyaclar = () => [...(ask().benim||[]).map(x=>x.tur?x:Object.assign(x,{tur:'ders',baslik:x.konu,miktar:x.saat})), ...IHT].filter(i=>!UI.ihtF || i.tur===UI.ihtF);
+var gelen = i => (i.benimMi ? i.gelen||0 : i.oncekiGelen + ((ask().destek||{})[i.id]||0));
 function ihtiyacKart(i){
   const t = ITUR[i.tur], g = Math.min(i.miktar, gelen(i)), tamam = g>=i.miktar;
   const btn = t.yol==='saat'
@@ -1305,7 +1306,7 @@ function ihtiyacSheet(){
 }
 function vAskida(){
   const a = ask();
-  const destek = [['building','Nova Holding','Kurumsal destekçi',100],['building','Veriyol Analitik','Kurumsal destekçi',40],['users','Yetenek Takas öğrencileri','61 kişi saatini bıraktı',48+a.bagisim]];
+  const destek = [['building','Nova Holding','Kurumsal destekçi',100],['building','Veriyol Analitik','Kurumsal destekçi',40],['users','Campus Takas öğrencileri','61 kişi saatini bıraktı',48+a.bagisim]];
   return backbar('Askıda Burs') + `
   <section class="k-amber" style="border-radius:30px;padding:22px 20px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(140deg,#FF7A5C,#FF6B4A 50%,#C2401F)">
     <span style="position:absolute;right:-30px;top:-20px;opacity:.18">${ic('heart',190,1.4)}</span>
@@ -1349,7 +1350,7 @@ function vNasil(){
     ['check','Çift onay','Dersten sonra iki taraf da “Ders bitti” der; kredi o an aktarılır.','k-violet'],
     ['award','Onaylı Mentor ol','5 ders ve 4,5+ puanla rozetini kazan, CV\'ne ve LinkedIn\'e ekle.','k-blue'],
   ];
-  return backbar('Nasıl çalışır?') + `<h1 style="font-size:30px;margin-top:6px">1 saat emek =<br>1 saat kredi</h1><p class="ink2 mt8" style="line-height:1.55">Yetenek Takas bir zaman bankasıdır: para geçmez, herkesin bir saati eşit değerdedir.</p>
+  return backbar('Nasıl çalışır?') + `<h1 style="font-size:30px;margin-top:6px">1 saat emek =<br>1 saat kredi</h1><p class="ink2 mt8" style="line-height:1.55">Campus Takas bir zaman bankasıdır: para geçmez, herkesin bir saati eşit değerdedir.</p>
   <div class="list mt20" style="gap:8px">${s.map((x,i)=>`<div class="skill ${x[3]}" style="align-items:flex-start;padding:14px"><span class="si">${ic(x[0],20)}</span><div><div class="xs b muted">ADIM ${i+1}</div><b style="font-size:15.5px">${x[1]}</b><p class="sm ink2 mt4" style="line-height:1.5">${x[2]}</p></div></div>`).join('')}</div>`;
 }
 function vIlan(){
@@ -1476,7 +1477,7 @@ function act(a, el){
     case 'sifre-goster': { const i=$('#sifre'); i.type = i.type==='password'?'text':'password'; break; }
     case 'sifre-unuttum': toast('Şifre sıfırlama bağlantısı okul e-postana gönderilecek','lock'); break;
     case 'metin': sheet(v==='kvkk'
-      ? `<h2>KVKK aydınlatma metni</h2><p class="ink2 mt12" style="line-height:1.6;font-size:14px">Yetenek Takas; adın, okul e-postan, bölümün, yetkinliklerin, mesajların ve ders kayıtların gibi verileri yalnızca hizmeti sunmak (eşleştirme, ders planlama, kredi hesabı) amacıyla işler. Verilerin Avrupa'daki (Frankfurt) güvenli sunucularda saklanır, üçüncü kişilere satılmaz. Askıda Burs ihtiyaçlarında adın gizlenir. Dilediğin an hesabını ve verilerini silebilirsin. Ayrıntılı metin yayın öncesinde hukuki kontrolden geçirilecektir.</p><button class="btn btn-primary full mt20" data-a="kapat">Anladım</button>`
+      ? `<h2>KVKK aydınlatma metni</h2><p class="ink2 mt12" style="line-height:1.6;font-size:14px">Campus Takas; adın, okul e-postan, bölümün, yetkinliklerin, mesajların ve ders kayıtların gibi verileri yalnızca hizmeti sunmak (eşleştirme, ders planlama, kredi hesabı) amacıyla işler. Verilerin Avrupa'daki (Frankfurt) güvenli sunucularda saklanır, üçüncü kişilere satılmaz. Askıda Burs ihtiyaçlarında adın gizlenir. Dilediğin an hesabını ve verilerini silebilirsin. Ayrıntılı metin yayın öncesinde hukuki kontrolden geçirilecektir.</p><button class="btn btn-primary full mt20" data-a="kapat">Anladım</button>`
       : `<h2>Kullanım koşulları</h2><div class="list mt12" style="gap:8px;font-size:14px;line-height:1.55">${['Sadece kendi okul e-postanla tek hesap açabilirsin.','Kredi parayla alınıp satılmaz; 1 saat ders = 1 saat kredi.','Ders bitince iki taraf da onaylar; sahte onay hesabın kapatılmasına yol açar.','İlk buluşmaları kampüs içindeki ortak alanlarda yap.','Taciz, ayrımcılık ve uygunsuz içerik yasaktır; şikâyetler incelenir.','Nakit para talebi ve ticari reklam yapılamaz.'].map(t=>`<div class="row" style="align-items:flex-start;gap:10px"><span style="color:var(--accent)">${ic('check',16,2.6)}</span><span class="ink2">${t}</span></div>`).join('')}</div><button class="btn btn-primary full mt20" data-a="kapat">Anladım</button>`); break;
     case 'auth-gonder': {
       const e=$('#email').value.trim().toLocaleLowerCase('tr'), sf=$('#sifre').value, kayit=(UI.auth||'kayit')==='kayit'; UI.draft.email=e;
@@ -1627,7 +1628,7 @@ function act(a, el){
       const i=IHT.find(x=>x.id===v), yemek=i.tur==='yemek';
       sheet(`<span class="tag" style="background:var(--amber-s);color:var(--amber-i)">${ic(ITUR[i.tur].ic,12)} ${yemek?'Askıda yemek':'Sponsor kuponu'}</span><h2 class="mt8">${esc(i.baslik)}</h2>
       <div class="card mt16 row k-amber" style="gap:12px;align-items:flex-start"><span class="iconbtn" style="width:44px;height:44px;border:0;background:var(--cs);color:var(--c)">${ic(yemek?'coffee':'building',20)}</span><div class="grow"><b class="sm">${yemek?'Kampüs Kahvecisi · öğrenci menüsü':'Nova Holding ulaşım desteği'}</b><p class="xs ink2 mt4" style="line-height:1.5">${yemek?'Ödemeyi kafeye yaparsın (kasada ya da kafenin kendi ödeme sayfasında). Yemek kodu öğrenciye anonim gider.':'Sponsorun ulaşım fonundan karşılanır. Sen talebi onaylarsın, kod öğrenciye gider.'}</p></div></div>
-      <div class="mdesc mt12">${ic('shield',18)}<span>Yetenek Takas para tutmaz; ödeme doğrudan partner işletmeye yapılır.</span></div>
+      <div class="mdesc mt12">${ic('shield',18)}<span>Campus Takas para tutmaz; ödeme doğrudan partner işletmeye yapılır.</span></div>
       <button class="btn full mt20" style="background:var(--amber);color:#fff" data-a="ihtiyac-tamam" data-v="${i.id}" data-m="${yemek?'Askıda yemek kodu öğrenciye iletildi':'Sponsor kuponu öğrenciye iletildi'}">${yemek?'1 öğün ısmarla':'Kuponla karşıla'}</button>`); break; }
     case 'ihtiyac-tamam': { const a=ask(), i=IHT.find(x=>x.id===v); (a.destek=a.destek||{})[v]=ITUR[i.tur].yol==='kupon'&&i.tur==='yemek' ? ((a.destek[v]||0)+1) : i.miktar; a.bagisim+=0; UI.teslim=null; save(); kapat(); koru(render); konfeti(); toast(el.dataset.m,'heart'); break; }
     case 'burs-yonlendir': sheet(`<h2>Maddi destek</h2><p class="ink2 mt8" style="line-height:1.5">Nakit ihtiyaçlarında güvenli ve yasal yollar:</p>
@@ -1650,7 +1651,7 @@ function act(a, el){
       koru(render);
       sheet(`<h2>${p.ad}</h2><p class="ink2 mt8">${p.alt}</p><div class="coupon"><div class="xs b" style="color:var(--on-primary-2);letter-spacing:.06em">KUPON KODUN · ${p.deger} İNDİRİM</div><div class="code">${p.kod}</div><div class="fakeqr">${q}</div><p class="xs mt12" style="text-align:center;color:var(--on-primary-2)">Kasada göster · Ders buluşmasında geçerli</p></div><button class="btn btn-primary full mt20" data-a="kapat">Tamam</button>`);
       break; }
-    case 'kur': sheet(`<h2>Ana ekrana ekle</h2><p class="ink2 mt8" style="line-height:1.55">Yetenek Takas'ı uygulama gibi kullanmak için:</p>
+    case 'kur': sheet(`<h2>Ana ekrana ekle</h2><p class="ink2 mt8" style="line-height:1.55">Campus Takas'ı uygulama gibi kullanmak için:</p>
       <div class="list mt16"><div class="card row" style="gap:12px"><span class="tag pri">iPhone</span><p class="sm" style="line-height:1.5">Safari'de <b>Paylaş</b> düğmesine dokun, <b>Ana Ekrana Ekle</b>'yi seç.</p></div>
       <div class="card row" style="gap:12px"><span class="tag pri">Android</span><p class="sm" style="line-height:1.5">Chrome'da <b>⋮</b> menüsünden <b>Uygulamayı yükle</b>'ye dokun.</p></div></div>
       <button class="btn btn-primary full mt20" data-a="kapat">Anladım</button>`); break;
@@ -1676,8 +1677,9 @@ document.addEventListener('keydown', e=>{ if(e.key==='Enter' && (e.target.id==='
 
 if(S.onboarded){ (S.dersler||[]).forEach(d=>{ if(d.durum==='giden'||d.durum==='onay') d.durum='yaklasan'; }); save(); }
 window.addEventListener('resize', ()=>{ clearTimeout(window._rz); window._rz=setTimeout(()=>koru(render),200); });
-render('fade');
+if(!window.CANLI) render('fade');
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="canli.js"></script>
 </body>
 </html>
