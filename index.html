@@ -590,7 +590,7 @@ const MOD = {
   takas:{ad:'Yetenek takası', kisa:'Takas', ic:'swap', k:'k-coral', alt:'Sen öğret, o öğretsin', acik:'Karşılıklı öğretim: sen ona 1 saat, o sana 1 saat. Krediler denkleşir, kimse bir şey kaybetmez.', cta:'Takas öner'},
   calisma:{ad:'Çalışma arkadaşı', kisa:'Çalışma', ic:'users', k:'k-green', alt:'Birlikte çalış · ücretsiz', acik:'Aynı sınava çalışan biriyle kütüphanede buluş. Kredi gerekmez, motivasyon ikiye katlanır.', cta:'Çalışma planla'},
   proje:{ad:'Proje ekibi', kisa:'Proje', ic:'rocket', k:'k-violet', alt:'Ödev, yarışma, girişim', acik:'Dönem projen, hackathon ya da girişimin için eksik yetkinliği bul. Kredi gerekmez.', cta:'Ekibe davet et'},
-  atolye:{ad:'Atölyeler', kisa:'Atölye', ic:'ticket', k:'k-amber', alt:'Krediyle ya da ücretsiz', acik:'Öğrencilerin ve sponsor markaların düzenlediği grup atölyeleri. Sponsorlu olanlar ücretsiz: hiç ders vermeden de katılabilirsin.', cta:'Katıl'},
+  atolye:{ad:'Atölyeler', kisa:'Atölye', ic:'ticket', k:'k-amber', alt:'Ücretsiz grup etkinlikleri', acik:'Öğrencilerin düzenlediği ücretsiz grup atölyeleri. Kredi gerekmez: hiç ders vermeden de katılabilirsin.', cta:'Katıl'},
 };
 
 /* ---------- örnek kişiler ---------- */
@@ -665,6 +665,7 @@ const YORUM = [['Ece','Gerçekten sabırlı, anlamadığım yeri üç farklı ş
 const YERLER = [{id:'kut',ad:'Merkez Kütüphane',alt:'Grup çalışma odaları',ic:'book'},{id:'om',ad:'Öğrenci Merkezi',alt:'Zemin kat ortak alan',ic:'users'},{id:'online',ad:'Online',alt:'Meet / Zoom bağlantısı',ic:'video'},{id:'kafe',ad:'Kampüs Kahvecisi',alt:'Partner · %20 indirim',ic:'coffee'}];
 const PARTNER = [{id:'kahve',ad:'Kampüs Kahvecisi',alt:'Ders buluşmalarında tüm içeceklerde',deger:'%20',ic:'coffee',kod:'TAKAS20',k:'k-amber'},{id:'kirtasiye',ad:'Nokta Kırtasiye',alt:'Fotokopi ve ders notu çıktılarında',deger:'%15',ic:'book',kod:'NOKTA15',k:'k-blue'},{id:'kitap',ad:'Sayfa Kitabevi',alt:'Akademik kitaplarda',deger:'%10',ic:'gift',kod:'SAYFA10',k:'k-coral'}];
 const GUN = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const tarihISO = o => { const d=new Date(); d.setDate(d.getDate()+o); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 var gunAd = o => o===0?'Bugün':o===1?'Yarın':GUN[(new Date().getDay()+o)%7];
 var gunKisa = o => o===0?'BUGÜN':o===1?'YARIN':GUN[(new Date().getDay()+o)%7].slice(0,3).toLocaleUpperCase('tr');
 const SLOTLAR = [[1,'14:00'],[1,'17:30'],[2,'11:00'],[3,'13:00'],[4,'16:00']];
@@ -913,7 +914,7 @@ function vHome(){
     <button data-a="tab" data-v="profil" aria-label="Profil">${avatar('ben',46,{ring:true})}</button>
     <div class="grow"><div class="hi">Merhaba,</div><div class="nm ell">${esc(S.ad)}</div></div>
     <button class="iconbtn" data-a="push" data-v="mesajlar" aria-label="Mesajlar">${ic('msg',20)}${okunmamisSay()?'<span class="badge"></span>':''}</button>
-    <button class="iconbtn" data-a="push" data-v="bildirim" aria-label="Bildirimler">${ic('bell',20)}<span class="badge"></span></button>
+    <button class="iconbtn" data-a="push" data-v="bildirim" aria-label="Bildirimler">${ic('bell',20)}${(S.bildirim||[]).some(b=>b.z!=='Campus Takas')?'<span class="badge"></span>':''}</button>
   </div>
 
   <button class="wallet" data-a="push" data-v="cuzdan">
@@ -1178,10 +1179,10 @@ function vBildirim(){
 function vCuzdan(){
   const kul = kullanilabilir();
   const yol = [
-    ['k-green','trend','Kazan','Ders ver: her saat +1 kredi. Atölye düzenle: katılımcı başına kazan.'],
-    ['k-blue','book','Harca','Ders al ya da krediyle atölyeye katıl.'],
+    ['k-green','trend','Kazan','Ders ver: her saat +1 kredi. Ders veren kazanır, krediler sunucuda tutulur.'],
+    ['k-blue','book','Harca','Ders al: her saat 1 kredi. Ders bitip iki taraf onaylayınca düşer.'],
     ['k-coral','swap','Takasla','Karşılıklı öğretimde krediler denkleşir; bakiyen değişmez.'],
-    ['k-amber','gift','Ücretsiz','Çalışma arkadaşı, proje ekibi ve sponsorlu atölyeler kredi istemez.'],
+    ['k-amber','gift','Ücretsiz','Çalışma arkadaşı, proje ekibi, takas ve atölyeler kredi istemez.'],
   ];
   return backbar('Zaman cüzdanı') + `
   <section class="wallet" style="margin-top:0">
@@ -1359,7 +1360,7 @@ function vIlan(){
   return backbar('Öğret, kazan') + `
   <div class="seg" style="margin-top:0"><button class="${d.tur==='ders'?'on':''}" data-a="ilan-sec" data-k="tur" data-v="ders">Birebir ders</button><button class="${d.tur==='atolye'?'on':''}" data-a="ilan-sec" data-k="tur" data-v="atolye">Grup atölyesi</button></div>
   <h1 style="font-size:28px;margin-top:20px">${d.tur==='ders'?'Ne öğretebilirsin?':'Atölyeni planla'}</h1>
-  <p class="ink2 mt8" style="line-height:1.5">${d.tur==='ders'?'Verdiğin her saat ders, hesabına 1 saat kredi olarak geçer.':'Atölyene katılan her kişi için 1 kredi kazanırsın (en fazla 5).'}</p>
+  <p class="ink2 mt8" style="line-height:1.5">${d.tur==='ders'?'Verdiğin her saat ders, hesabına 1 saat kredi olarak geçer.':'Atölyeler ücretsizdir. Önerin onaylandıktan sonra herkes görüp katılabilir.'}</p>
   <div class="label">${d.tur==='ders'?'Ders başlığı':'Atölye başlığı'}</div><input class="input" id="ilan-konu" placeholder="${d.tur==='ders'?"Örn. Excel'de pivot tablolar":'Örn. 90 dakikada poster tasarımı'}" value="${esc(d.konu||'')}">
   <div class="label">Kategori</div><div class="chips">${Object.entries(KAT).map(([id,k])=>`<button class="chip ${d.kat===id?'on':''}" data-a="ilan-sec" data-k="kat" data-v="${id}">${ic(k.ic,15)}${k.ad}</button>`).join('')}</div>
   <div class="label">Seviye</div><div class="chips">${ch('seviye',['Başlangıç','Orta','İleri'])}</div>
@@ -1381,8 +1382,9 @@ function talepSheet(){
   const yeter = kullanilabilir() - altLimit() >= d.sure;
   sheet(`<div class="${kOf(s.ad)}"><span class="tag k">${ic('book',12)} Birebir ders</span><h2 class="mt8">${esc(s.baslik||s.ad)}</h2><div class="row mt8 sm ink2">${avatar(p.id,26)}${esc(p.ad)}</div>
   ${p.sk.length>1?`<div class="label">Konu</div><div class="chips">${p.sk.map(x=>`<button class="chip ${x.ad===s.ad?'on':''}" data-a="d-konu" data-v="${esc(x.ad)}">${esc(x.ad)}</button>`).join('')}</div>`:''}
-  <div class="label">Ne zaman?</div><div class="chips">${SLOTLAR.map(([o,t],i)=>`<button class="chip ${d.slot===i?'on':''}" data-a="d-slot" data-v="${i}">${gunAd(o)} · ${t}</button>`).join('')}</div>
-  <div class="label">Nerede?</div><div class="list" style="gap:8px">${YERLER.map(y=>`<button class="item" style="padding:11px 12px;align-items:center;${d.yer===y.id?'border-color:var(--primary);box-shadow:0 0 0 1.5px var(--primary)':''}" data-a="d-yer" data-v="${y.id}"><span class="iconbtn" style="width:38px;height:38px;background:var(--soft);border:0;color:var(--primary)">${ic(y.ic,18)}</span><div class="grow"><b class="sm">${y.ad}</b><div class="xs muted">${y.alt}</div></div>${d.yer===y.id?`<span style="color:var(--primary)">${ic('check',20,2.6)}</span>`:''}</button>`).join('')}</div>
+  <div class="label">Ne zaman?</div><div class="row" style="gap:8px"><input class="input" type="date" id="d-tarih" value="${d.tarih}" min="${tarihISO(0)}" style="flex:1.35;min-width:0"><input class="input" type="time" id="d-saat" value="${d.saat}" step="900" style="flex:1;min-width:0"></div>
+  <div class="chips mt8">${[[1,'14:00'],[1,'18:00'],[2,'12:00'],[3,'16:00']].map(([o,t])=>`<button class="chip ${d.tarih===tarihISO(o)&&d.saat===t?'on':''}" data-a="hizli-zaman" data-v="${o}|${t}" data-s="talep">${gunAd(o)} · ${t}</button>`).join('')}</div>
+  <div class="label">Nerede?</div><div class="list" style="gap:8px">${YERLER.map(y=>`<button class="item" style="padding:11px 12px;align-items:center;${d.yer===y.id?'border-color:var(--primary);box-shadow:0 0 0 1.5px var(--primary)':''}" data-a="d-yer" data-v="${y.id}"><span class="iconbtn" style="width:38px;height:38px;background:var(--soft);border:0;color:var(--primary)">${ic(y.ic,18)}</span><div class="grow"><b class="sm">${y.ad}</b><div class="xs muted">${y.alt}</div></div>${d.yer===y.id&&!d.yerOzel?`<span style="color:var(--primary)">${ic('check',20,2.6)}</span>`:''}</button>`).join('')}</div><input class="input mt8" id="d-yer-ozel" placeholder="Ya da başka bir yer yaz (örn. Mühendislik kantini)" value="${esc(d.yerOzel||'')}">
   <div class="label">Süre</div><div class="chips">${[1,1.5,2].map(x=>`<button class="chip ${d.sure===x?'on':''}" data-a="d-sure" data-v="${x}">${fmt(x)} saat</button>`).join('')}</div>
   <div class="sum"><div><div class="xs muted b">TOPLAM</div><div class="b" style="font-size:18px">${fmt(d.sure)} saat kredi</div></div><div style="text-align:right"><div class="xs muted b">KULLANILABİLİR</div><div class="b" style="font-size:18px;color:${yeter?'var(--primary)':'#C0392B'}">${fmt(kullanilabilir())} saat</div></div></div>
   ${yeter?`<p class="xs muted mt12" style="line-height:1.5">${ic('lock',12)} Kredin ders bitene kadar emanette tutulur. Ders gerçekleşmezse iade edilir.</p>
@@ -1394,13 +1396,14 @@ function talepSheet(){
 }
 function basitPlanSheet(id, tip){
   const p = PI[id], m = MOD[tip];
-  if(UI.draft.kisi!==id || UI.draft.tip!==tip) UI.draft = {kisi:id, tip, slot:0, yer:'kut'};
+  if(UI.draft.kisi!==id || UI.draft.tip!==tip) UI.draft = {kisi:id, tip, slot:0, yer:'kut', tarih:tarihISO(1), saat:'14:00', yerOzel:''};
   const d = UI.draft;
   const konu = tip==='takas' ? `${(p.sk.find(s=>S.ogren.includes(s.ad))||p.sk[0]).ad} ⇄ ${(p.ister.find(x=>benimSk().includes(x))||S.sk[0]?.ad||'Yetkinliğin')}` : tip==='calisma' ? (p.calisma||'Birlikte çalışma') : (p.proje||'Proje');
   sheet(`<div class="${m.k}"><span class="tag k">${ic(m.ic,12)} ${m.ad}</span><h2 class="mt8">${esc(konu)}</h2><div class="row mt8 sm ink2">${avatar(id,26)}${esc(p.ad)}</div>
   <div class="mdesc">${ic(tip==='takas'?'swap':'gift',18)}<span>${tip==='takas'?'Önce o sana 1 saat, sonra sen ona 1 saat. Krediler denkleşir; bakiyen değişmez.':'Bu buluşma ücretsiz; kredi harcamazsın.'}</span></div>
-  <div class="label">Ne zaman?</div><div class="chips">${SLOTLAR.map(([o,t],i)=>`<button class="chip ${d.slot===i?'on':''}" data-a="b-slot" data-v="${i}">${gunAd(o)} · ${t}</button>`).join('')}</div>
-  <div class="label">Nerede?</div><div class="chips">${YERLER.map(y=>`<button class="chip ${d.yer===y.id?'on':''}" data-a="b-yer" data-v="${y.id}">${ic(y.ic,14)}${y.ad}</button>`).join('')}</div>
+  <div class="label">Ne zaman?</div><div class="row" style="gap:8px"><input class="input" type="date" id="d-tarih" value="${d.tarih}" min="${tarihISO(0)}" style="flex:1.35;min-width:0"><input class="input" type="time" id="d-saat" value="${d.saat}" step="900" style="flex:1;min-width:0"></div>
+  <div class="chips mt8">${[[1,'14:00'],[1,'18:00'],[2,'12:00'],[3,'16:00']].map(([o,t])=>`<button class="chip ${d.tarih===tarihISO(o)&&d.saat===t?'on':''}" data-a="hizli-zaman" data-v="${o}|${t}" data-s="basit">${gunAd(o)} · ${t}</button>`).join('')}</div>
+  <div class="label">Nerede?</div><div class="chips">${YERLER.map(y=>`<button class="chip ${d.yer===y.id?'on':''}" data-a="b-yer" data-v="${y.id}">${ic(y.ic,14)}${y.ad}</button>`).join('')}</div><input class="input mt8" id="d-yer-ozel" placeholder="Ya da başka bir yer yaz (örn. Mühendislik kantini)" value="${esc(d.yerOzel||'')}">
   <button class="btn full mt24" style="background:var(--c);color:#fff" data-a="b-gonder" data-v="${esc(konu)}">${m.cta}</button></div>`);
 }
 function puanSheet(id){
@@ -1506,10 +1509,11 @@ function act(a, el){
     case 'basla': S.basladi=true; UI.ob=0; UI.tab='home'; UI.draft={}; save(); render('fade'); setTimeout(()=>toast('Kerem sana ders talebi gönderdi','users'),1800); break;
 
     /* ders talebi */
-    case 'talep': UI.draft = {kisi:v, konu:el.dataset?.k || (PI[v].sk.find(s=>S.ogren.includes(s.ad))||PI[v].sk[0]).ad, slot:0, yer:'kut', sure:1}; talepSheet(); break;
+    case 'talep': UI.draft = {kisi:v, konu:el.dataset?.k || (PI[v].sk.find(s=>S.ogren.includes(s.ad))||PI[v].sk[0]).ad, slot:0, yer:'kut', sure:1, tarih:tarihISO(1), saat:'14:00', yerOzel:''}; talepSheet(); break;
     case 'd-konu': UI.draft.konu=v; talepSheet(); break;
     case 'd-slot': UI.draft.slot=+v; talepSheet(); break;
-    case 'd-yer': UI.draft.yer=v; talepSheet(); break;
+    case 'hizli-zaman': { const [o,t]=v.split('|'); UI.draft.tarih=tarihISO(+o); UI.draft.saat=t; el.dataset.s==='talep'?talepSheet():basitPlanSheet(UI.draft.kisi, UI.draft.tip); break; }
+    case 'd-yer': UI.draft.yer=v; UI.draft.yerOzel=''; talepSheet(); break;
     case 'd-sure': UI.draft.sure=+v; talepSheet(); break;
     case 'ogret-git': kapat(); UI.stack=[['ilan']]; UI.ilan={}; render('push'); break;
     case 'talep-gonder': {
@@ -1522,7 +1526,7 @@ function act(a, el){
       break; }
     case 'takas-oner': kapat(); setTimeout(()=>basitPlanSheet(v,'takas'),150); break;
     case 'b-slot': UI.draft.slot=+v; basitPlanSheet(UI.draft.kisi, UI.draft.tip); break;
-    case 'b-yer': UI.draft.yer=v; basitPlanSheet(UI.draft.kisi, UI.draft.tip); break;
+    case 'b-yer': UI.draft.yer=v; UI.draft.yerOzel=''; basitPlanSheet(UI.draft.kisi, UI.draft.tip); break;
     case 'b-gonder': {
       const d=UI.draft, p=PI[d.kisi], [o,saat]=SLOTLAR[d.slot], yer=YERLER.find(y=>y.id===d.yer).ad;
       const id = yeniDers({tip:d.tip, kisi:p.id, konu:v, o, saat, yer, sure:1, yon:'karsilikli'});
@@ -1672,7 +1676,7 @@ document.addEventListener('submit', e=>{
   (S.mesaj[id]=S.mesaj[id]||[]).push({b:1,t}); save(); render(); $('#mi').focus();
   cevapla(id, CEVAP[Math.floor(Math.random()*CEVAP.length)]);
 });
-document.addEventListener('input', e=>{ if(e.target.id==='q'){ UI.q=e.target.value; $('#liste').innerHTML=liste(); } });
+document.addEventListener('input', e=>{ const t=e.target.id; if(t==='d-tarih') UI.draft.tarih=e.target.value; if(t==='d-saat') UI.draft.saat=e.target.value; if(t==='d-yer-ozel') UI.draft.yerOzel=e.target.value; if(e.target.id==='q'){ UI.q=e.target.value; $('#liste').innerHTML=liste(); } });
 document.addEventListener('keydown', e=>{ if(e.key==='Enter' && (e.target.id==='email'||e.target.id==='sifre') && $('[data-a=auth-gonder]')){ act('auth-gonder', e.target); } if(e.key==='Escape') kapat(); });
 
 if(S.onboarded){ (S.dersler||[]).forEach(d=>{ if(d.durum==='giden'||d.durum==='onay') d.durum='yaklasan'; }); save(); }

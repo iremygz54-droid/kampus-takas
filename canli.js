@@ -24,6 +24,16 @@ const gunFark = iso => { const d = new Date(iso); d.setHours(0,0,0,0); return Ma
 const saatStr = iso => new Date(iso).toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'});
 const tarihEt = iso => { const f = -gunFark(iso); return f <= 0 ? 'Bugün' : f === 1 ? 'Dün' : f + ' gün önce'; };
 const slotTarih = (o, saat) => { const d = new Date(); d.setDate(d.getDate() + o); const [h, m] = saat.split(':'); d.setHours(+h, +m, 0, 0); return d.toISOString(); };
+function secilenZaman(d){
+  if (!d.tarih || !d.saat) throw new Error('Tarih ve saat seç.');
+  const t = new Date(d.tarih + 'T' + d.saat);
+  if (isNaN(t)) throw new Error('Geçerli bir tarih ve saat seç.');
+  if (t < new Date(Date.now() + 15 * 6e4)) throw new Error('İleri bir tarih ve saat seç.');
+  if (t > new Date(Date.now() + 90 * 864e5)) throw new Error('En fazla 3 ay sonrasına plan yapabilirsin.');
+  return t;
+}
+const zamanMetni = t => t.toLocaleDateString('tr-TR', {day:'numeric', month:'long', weekday:'long'}) + ' ' + t.toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'});
+const secilenYer = d => (d.yerOzel || '').trim().slice(0, 80) || YERLER.find(y => y.id === d.yer).ad;
 const _gunAd = gunAd, _gunKisa = gunKisa;
 const gunTarih = o => { const d = new Date(); d.setDate(d.getDate() + o); return d; };
 gunAd = o => (o >= 0 && o < 7) ? _gunAd(o) : gunTarih(o).toLocaleDateString('tr-TR', {day:'numeric', month:'long'});
@@ -68,9 +78,10 @@ async function yukle(){
     SB.from('atolyeler').select('*').order('baslangic'),
     SB.from('atolye_katilim').select('atolye'),
     SB.from('ihtiyac_panosu').select('*').order('zaman', {ascending:false}),
+    SB.from('atolye_doluluk').select('*'),
   ]);
   const hata = q.find(r => r.error); if (hata) throw hata.error;
-  const [pr, yk, pu, es, bu, kh, me, at, ak, ih] = q.map(r => r.data || []);
+  const [pr, yk, pu, es, bu, kh, me, at, ak, ih, dl] = q.map(r => r.data || []);
   const ben = pr.find(x => x.id === uid) || {};
 
   const pz = {}; pu.forEach(r => (pz[r.alan] = pz[r.alan] || []).push(r));
@@ -105,7 +116,7 @@ async function yukle(){
   at.filter(a => a.onayli || a.duzenleyen === uid).forEach(a => {
     const e = {id:'a' + a.id, dbid:a.id, baslik:a.baslik + (a.onayli ? '' : ' (onay bekliyor)'), kat:KAT[a.kategori] ? a.kategori : 'akademik',
       host:a.duzenleyen && a.duzenleyen !== uid ? {kisi:a.duzenleyen} : {sponsor:a.duzenleyen === uid ? 'Sen' : (a.sponsor || 'Campus Takas')},
-      o:gunFark(a.baslangic), saat:saatStr(a.baslangic), sure:+a.sure_saat, yer:a.yer, kont:a.kontenjan, dolu:0, ucret:0, sponsor:a.sponsor, acik:a.aciklama || ''};
+      o:gunFark(a.baslangic), saat:saatStr(a.baslangic), sure:+a.sure_saat, yer:a.yer, kont:a.kontenjan, dolu:Math.max(0, ((dl.find(x => x.atolye === a.id) || {}).kisi || 0) - (katil.includes('a' + a.id) ? 1 : 0)), ucret:0, sponsor:a.sponsor, acik:a.aciklama || ''};
     E.push(e); EI[e.id] = e;
   });
 
@@ -199,7 +210,7 @@ evKart = function(e, full){
   return `<button class="ev ${k}" ${full ? 'style="width:100%"' : ''} data-a="push" data-v="atolye" data-p="${e.id}">
     <div class="cover dots-bg"><span class="pill">${e.sponsor ? `${ic('award',12)} Sponsorlu` : `${ic(KAT[e.kat].ic,12)} ${KAT[e.kat].ad}`}</span><span class="wm">${ic(KAT[e.kat].ic,130,1.4)}</span><span class="date"><span>${gunKisa(e.o)}</span><b>${e.saat}</b></span></div>
     <div class="bd"><h3>${esc(e.baslik)}</h3><div class="xs muted mt4 ell">${esc(host)} · ${esc(e.yer)}</div>
-      <div class="row between mt12"><span class="xs muted b">${e.kont} kişilik</span>${katil ? `<span class="price-pill">${ic('check',12,3)} Katılıyorsun</span>` : `<span class="price-pill free">Ücretsiz</span>`}</div></div>
+      <div class="row between mt12"><span class="xs muted b">${e.dolu + (katil ? 1 : 0)}/${e.kont} katılımcı</span>${katil ? `<span class="price-pill">${ic('check',12,3)} Katılıyorsun</span>` : `<span class="price-pill free">Ücretsiz</span>`}</div></div>
   </button>`;
 };
 const _vChat = vChat;
@@ -285,12 +296,7 @@ const CA = {
     } catch (err) { hata(trHata(err)); }
     finally { if (document.body.contains(btn)) { btn.disabled = false; btn.textContent = eski; } }
   },
-  'sifre-unuttum': async () => {
-    const e = ($('#email').value || '').trim();
-    if (!/\.edu\.tr$/.test(e)) { $('#err').innerHTML = `<div class="err">Önce okul e-postanı yaz.</div>`; return; }
-    const {error} = await SB.auth.resetPasswordForEmail(e, {redirectTo:location.origin + location.pathname});
-    if (error) throw error; toast('Şifre sıfırlama bağlantısı e-postana gönderildi', 'lock');
-  },
+  'sifre-unuttum': () => sheet(`<h2>Şifreni mi unuttun?</h2><p class="ink2 mt12" style="line-height:1.55">Şifre sıfırlama e-postaları, e-posta servisimiz kurulduğunda açılacak. O zamana kadar hesabına giremiyorsan bize ulaş; okul e-postanı doğrulayıp şifreni sıfırlayalım.</p><div class="mdesc mt16">${ic('info',18)}<span>Yeni bir şifre belirlerken en az 8 karakter kullan ve başka sitelerde kullandığın şifreyi seçme.</span></div><button class="btn btn-primary full mt20" data-a="kapat">Anladım</button>`),
   'ob-bitir': async () => {
     const d = UI.draft; if (!d.sk || !d.sk.length) { toast('En az bir yetkinlik seç', 'info'); return; }
     const up = await SB.from('profiller').update({ad:(d.ad || 'Öğrenci').slice(0, 60), bolum:d.bolum || null, avatar:d.av || 'su', bio:d.bio || null, hedefler:d.hedef || [], ogrenmek:d.ogren || []}).eq('id', BEN);
@@ -318,19 +324,19 @@ const CA = {
   'paylas-kart': () => CA.davet(),
 
   'talep-gonder': async () => {
-    const d = UI.draft, p = PI[d.kisi], [o, saat] = SLOTLAR[d.slot], yer = YERLER.find(y => y.id === d.yer).ad;
-    const {error} = await SB.rpc('ders_talep', {p_ogreten:p.id, p_konu:d.konu, p_baslangic:slotTarih(o, saat), p_sure:d.sure, p_yer:yer});
+    const d = UI.draft, p = PI[d.kisi], t = secilenZaman(d), yer = secilenYer(d);
+    const {error} = await SB.rpc('ders_talep', {p_ogreten:p.id, p_konu:d.konu, p_baslangic:t.toISOString(), p_sure:d.sure, p_yer:yer});
     if (error) throw error;
-    await SB.from('mesajlar').insert({kimden:BEN, kime:p.id, metin:`Merhaba! ${gunAd(o)} ${saat} için ${yer} buluşmasıyla ${d.konu} ders talebi gönderdim.`});
+    await SB.from('mesajlar').insert({kimden:BEN, kime:p.id, metin:`Merhaba! ${zamanMetni(t)}, ${yer} buluşmasıyla ${d.konu} için ders talebi gönderdim.`});
     await tazele();
     sheet(`<div style="text-align:center;padding:10px 0"><div class="okmark">${ic('send',38,2.2)}</div><h2>Talebin gönderildi</h2><p class="ink2 mt8" style="line-height:1.5">${esc(ilk(p.ad))} onayladığında Planım'da göreceksin. ${fmt(d.sure)} saat kredin emanete alındı.</p><button class="btn btn-primary full mt24" data-a="tab" data-v="plan">Planıma git</button><button class="btn btn-soft full mt8" data-a="kapat">Tamam</button></div>`);
   },
   'b-gonder': async (v) => {
-    const d = UI.draft, p = PI[d.kisi], [o, saat] = SLOTLAR[d.slot], yer = YERLER.find(y => y.id === d.yer).ad;
-    const r = await SB.from('bulusmalar').insert({tur:d.tip, ogreten:p.id, ogrenen:BEN, konu:v, baslangic:slotTarih(o, saat), sure_saat:1, yer});
+    const d = UI.draft, p = PI[d.kisi], t = secilenZaman(d), yer = secilenYer(d);
+    const r = await SB.from('bulusmalar').insert({tur:d.tip, ogreten:p.id, ogrenen:BEN, konu:v, baslangic:t.toISOString(), sure_saat:1, yer});
     if (r.error) throw r.error;
     await SB.from('eslesmeler').upsert({kimden:BEN, kime:p.id, mod:d.tip, karar:'baglan'}, {onConflict:'kimden,kime,mod'});
-    await SB.from('mesajlar').insert({kimden:BEN, kime:p.id, metin:`Selam! ${MOD[d.tip].ad} için ${gunAd(o)} ${saat}, ${yer} nasıl?`});
+    await SB.from('mesajlar').insert({kimden:BEN, kime:p.id, metin:`Selam! ${MOD[d.tip].ad} için ${zamanMetni(t)}, ${yer} nasıl?`});
     kapat(); toast(`İsteğin ${ilk(p.ad)}'e gönderildi`, 'send'); await tazele();
   },
   kabul: async (v) => { const {error} = await SB.rpc('bulusma_yanit', {p_id:+v, p_kabul:true}); if (error) throw error;
@@ -389,7 +395,7 @@ const CA = {
     const {error} = await SB.from('sikayetler').insert({bildiren:BEN, hedef, neden:'Profil bildirimi'}); if (error) throw error;
     toast('Bildirimin moderasyon ekibine iletildi', 'shield');
   },
-  'plus-al': () => { localStorage.setItem('ct-plus-on-kayit', '1'); toast('Ön kaydın alındı! Kampüs+ açıldığında haber vereceğiz', 'gem'); },
+  'plus-al': async () => { const {error} = await SB.from('on_kayit').upsert({kullanici:BEN}, {onConflict:'kullanici'}); if (error) throw error; toast('Ön kaydın alındı! Kampüs+ açıldığında haber vereceğiz', 'gem'); },
   isletme: () => toast('Teşekkürler! İşletme başvuruları yakında açılacak', 'building'),
 
   'ihtiyac-yaz': () => {
