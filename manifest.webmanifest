@@ -1,6 +1,6 @@
 {
-  "name": "Kampüs Takas",
-  "short_name": "Kampüs Takas",
+  "name": "Yetenek Takas",
+  "short_name": "Yetenek Takas",
   "description": "Bildiğini öğret, istediğini öğren. Kampüsünün zaman bankası.",
   "start_url": "./",
   "scope": "./",

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>Kampüs Takas · Kampüsünün zaman bankası</title>
+<title>Yetenek Takas · Kampüsünün zaman bankası</title>
 <meta name="description" content="Bildiğini öğret, istediğini öğren. Para yok; 1 saat emek = 1 saat kredi. Ders, takas, çalışma arkadaşı, proje ekibi ve atölyeler.">
 <meta name="theme-color" content="#0F3D2E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Kampüs Takas">
-<meta property="og:title" content="Kampüs Takas">
+<meta name="apple-mobile-web-app-title" content="Yetenek Takas">
+<meta property="og:title" content="Yetenek Takas">
 <meta property="og:description" content="Bildiğini öğret, istediğini öğren. Kampüsünün zaman bankası.">
 <meta property="og:image" content="og.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -419,12 +419,12 @@ textarea.input{height:96px;padding:14px 16px;resize:none}
 <body>
 
 <aside class="desk">
-  <div class="logo"><i id="desk-logo"></i>Kampüs Takas</div>
+  <div class="logo"><i id="desk-logo"></i>Yetenek Takas</div>
   <h1>Bildiğini öğret,<br><em>istediğini öğren.</em></h1>
   <p>Kampüsünün zaman bankası. Para yok; bir saatlik emeğin, bir saatlik kredi. Ders al, yetenek takası yap, çalışma arkadaşı ya da proje ekibi bul, atölyelere katıl.</p>
   <div class="dmodes" id="desk-modes"></div>
   <div class="qrbox">
-    <img src="qr.png" alt="Kampüs Takas QR kodu" onerror="this.parentNode.style.display='none'">
+    <img src="qr.png" alt="Yetenek Takas QR kodu" onerror="this.parentNode.style.display='none'">
     <div><b style="font-size:16px">Telefonunda dene</b><p style="margin-top:6px;font-size:14px">Kameranla tara, uygulama<br>tarayıcında açılsın.</p></div>
   </div>
   <div class="tsw">
@@ -443,7 +443,7 @@ textarea.input{height:96px;padding:14px 16px;resize:none}
 
 <script>
 /* =========================================================
-   Kampüs Takas · v2 tanıtım sürümü
+   Yetenek Takas · v2 tanıtım sürümü
    Veriler örnektir; durum bu cihazda (localStorage) tutulur.
    Gerçek sürümde aynı işlevler Supabase'e bağlanır (bkz. supabase/sema.sql).
    ========================================================= */
@@ -747,7 +747,7 @@ function vOnboard(){
     const chip = (s, x, y, delay) => `<span class="o chip ${kOf(s)}" style="left:${x}%;top:${y}%;animation-delay:${delay}s;display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-weight:800"><i>${ic(KAT[katOf(s)].ic,13,2.3)}</i>${s}</span>`;
     const avo = (id, x, y, delay, sz=54) => `<span class="o avo" style="left:${x}%;top:${y}%;animation-delay:${delay}s">${avatar(id,sz)}</span>`;
     return `<div class="ob dark">
-      <div class="row between" style="position:relative;z-index:1"><div class="logo"><i>${ic('logo',22,2.2)}</i>Kampüs Takas</div><button class="iconbtn" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:inherit" data-a="tema-cevir" aria-label="Temayı değiştir">${ic('palette',20)}</button></div>
+      <div class="row between" style="position:relative;z-index:1"><div class="logo"><i>${ic('logo',22,2.2)}</i>Yetenek Takas</div><button class="iconbtn" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:inherit" data-a="tema-cevir" aria-label="Temayı değiştir">${ic('palette',20)}</button></div>
       <div class="orbit">
         <div class="core">${ic('clock',52,1.8)}</div>
         ${chip('Python',5,10,0)}${chip('İngilizce',56,3,.8)}${chip('Gitar',64,74,1.6)}${chip('Excel',6,76,2.2)}${chip('Figma',70,42,.4)}
@@ -764,7 +764,7 @@ function vOnboard(){
   }
   if(st===1) return `<div class="ob">${head(1,0)}
     <h1 class="mid">Okul e-postanı gir</h1>
-    <p class="ink2 mt8" style="line-height:1.5">Kampüs Takas sadece üniversite öğrencilerine açık. Sana tek kullanımlık bir giriş kodu göndereceğiz.</p>
+    <p class="ink2 mt8" style="line-height:1.5">Yetenek Takas sadece üniversite öğrencilerine açık. Sana tek kullanımlık bir giriş kodu göndereceğiz.</p>
     <div class="label">Okul e-postası</div>
     <input class="input" id="email" type="email" inputmode="email" autocomplete="email" placeholder="ad.soyad@ogr.universite.edu.tr" value="${esc(d.email||'')}">
     <div id="err"></div>
@@ -1058,7 +1058,7 @@ function profilAlt(){
     <button data-a="kur"><i>${ic('share',18)}</i><span class="grow">Uygulamayı ana ekrana ekle</span>${ic('right',18)}</button>
     <button data-a="sifirla"><i>${ic('refresh',18)}</i><span class="grow">Demoyu baştan başlat</span>${ic('right',18)}</button>
   </div>
-  <p class="xs muted mt20" style="text-align:center;line-height:1.5">Kampüs Takas · Uygulamalı Girişimcilik projesi<br>Bu tanıtım sürümündeki kişiler ve dersler örnektir.</p>`;
+  <p class="xs muted mt20" style="text-align:center;line-height:1.5">Yetenek Takas · Uygulamalı Girişimcilik projesi<br>Bu tanıtım sürümündeki kişiler ve dersler örnektir.</p>`;
 }
 
 /* ---------- planım ---------- */
@@ -1185,7 +1185,7 @@ function vNasil(){
     ['check','Çift onay','Dersten sonra iki taraf da “Ders bitti” der; kredi o an aktarılır.','k-violet'],
     ['award','Onaylı Mentor ol','5 ders ve 4,5+ puanla rozetini kazan, CV\'ne ve LinkedIn\'e ekle.','k-blue'],
   ];
-  return backbar('Nasıl çalışır?') + `<h1 style="font-size:30px;margin-top:6px">1 saat emek =<br>1 saat kredi</h1><p class="ink2 mt8" style="line-height:1.55">Kampüs Takas bir zaman bankasıdır: para geçmez, herkesin bir saati eşit değerdedir.</p>
+  return backbar('Nasıl çalışır?') + `<h1 style="font-size:30px;margin-top:6px">1 saat emek =<br>1 saat kredi</h1><p class="ink2 mt8" style="line-height:1.55">Yetenek Takas bir zaman bankasıdır: para geçmez, herkesin bir saati eşit değerdedir.</p>
   <div class="list mt20" style="gap:8px">${s.map((x,i)=>`<div class="skill ${x[3]}" style="align-items:flex-start;padding:14px"><span class="si">${ic(x[0],20)}</span><div><div class="xs b muted">ADIM ${i+1}</div><b style="font-size:15.5px">${x[1]}</b><p class="sm ink2 mt4" style="line-height:1.5">${x[2]}</p></div></div>`).join('')}</div>`;
 }
 function vIlan(){
@@ -1406,7 +1406,7 @@ function act(a, el){
       koru(render);
       sheet(`<h2>${p.ad}</h2><p class="ink2 mt8">${p.alt}</p><div class="coupon"><div class="xs b" style="color:var(--on-primary-2);letter-spacing:.06em">KUPON KODUN · ${p.deger} İNDİRİM</div><div class="code">${p.kod}</div><div class="fakeqr">${q}</div><p class="xs mt12" style="text-align:center;color:var(--on-primary-2)">Kasada göster · Ders buluşmasında geçerli</p></div><button class="btn btn-primary full mt20" data-a="kapat">Tamam</button>`);
       break; }
-    case 'kur': sheet(`<h2>Ana ekrana ekle</h2><p class="ink2 mt8" style="line-height:1.55">Kampüs Takas'ı uygulama gibi kullanmak için:</p>
+    case 'kur': sheet(`<h2>Ana ekrana ekle</h2><p class="ink2 mt8" style="line-height:1.55">Yetenek Takas'ı uygulama gibi kullanmak için:</p>
       <div class="list mt16"><div class="card row" style="gap:12px"><span class="tag pri">iPhone</span><p class="sm" style="line-height:1.5">Safari'de <b>Paylaş</b> düğmesine dokun, <b>Ana Ekrana Ekle</b>'yi seç.</p></div>
       <div class="card row" style="gap:12px"><span class="tag pri">Android</span><p class="sm" style="line-height:1.5">Chrome'da <b>⋮</b> menüsünden <b>Uygulamayı yükle</b>'ye dokun.</p></div></div>
       <button class="btn btn-primary full mt20" data-a="kapat">Anladım</button>`); break;
