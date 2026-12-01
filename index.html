@@ -620,7 +620,7 @@ function kisi(id){
 }
 function avatar(id, size=48, opt={}){
   const k = kisi(id); const kk = id==='ben' ? 'k-green' : anaK(k);
-  return `<span class="av ${kk} ${opt.ring?'ring':''}" style="width:${size}px;height:${size}px"><img src="av/${k.av}.svg" alt="" loading="lazy" draggable="false">${opt.v&&k.onayli?`<span class="vf">${ic('check',Math.max(9,Math.round(size*.16)),3.2)}</span>`:''}</span>`;
+  return `<span class="av ${kk} ${opt.ring?'ring':''}" style="width:${size}px;height:${size}px"><img src="${k.av}.svg" alt="" loading="lazy" draggable="false">${opt.v&&k.onayli?`<span class="vf">${ic('check',Math.max(9,Math.round(size*.16)),3.2)}</span>`:''}</span>`;
 }
 
 function seed(o){
@@ -781,7 +781,7 @@ function vOnboard(){
     return `<div class="ob">${head(2,1)}
     <h1 class="mid">Profilini oluştur</h1>
     <div class="label">Avatarını seç</div>
-    <div class="avpick">${AVSEC.map((a,i)=>`<button class="${KS[i%5]} ${d.av===a?'on':''}" data-a="ob-av" data-v="${a}"><img src="av/${a}.svg" alt=""></button>`).join('')}</div>
+    <div class="avpick">${AVSEC.map((a,i)=>`<button class="${KS[i%5]} ${d.av===a?'on':''}" data-a="ob-av" data-v="${a}"><img src="${a}.svg" alt=""></button>`).join('')}</div>
     <div class="label">Adın</div><input class="input" id="ad" value="${esc(d.ad||'')}" placeholder="Adın Soyadın">
     <div class="label">Bölümün</div><input class="input" id="bolum" value="${esc(d.bolum||'')}" placeholder="Örn. İşletme">
     <div class="label">Kısaca sen</div><input class="input" id="bio" value="${esc(d.bio||'')}" placeholder="Örn. Excel'i severim, gitara yeni başladım.">
@@ -858,7 +858,7 @@ function vHome(){
 
   <div class="sec-h"><h2>Senin için seçtiklerimiz</h2><button data-a="mod-git" data-v="ders">Eşleş</button></div>
   <div class="hscroll">${oneri.map(p=>`<button class="pc ${anaK(p)}" data-a="push" data-v="kisi" data-p="${p.id}">
-    <div class="head"><span class="fit">%${uyum(p,'ders')} uyum</span><img src="av/${p.av}.svg" alt=""></div>
+    <div class="head"><span class="fit">%${uyum(p,'ders')} uyum</span><img src="${p.av}.svg" alt=""></div>
     <div class="row mt12" style="gap:6px"><b class="ell" style="font-size:15px">${esc(p.ad)}</b>${p.onayli?`<span style="color:var(--c)">${ic('award',15)}</span>`:''}</div>
     <div class="xs muted mt4 ell">${esc(p.bolum)}</div>
     <div class="row mt8" style="gap:6px;flex-wrap:wrap">${p.sk.slice(0,2).map(s=>`<span class="tag k ${kOf(s.ad)}">${esc(s.ad)}</span>`).join('')}</div>
@@ -943,7 +943,7 @@ function vEsles(){
   if(!d.length) return ust + `<div class="empty" style="padding-top:44px"><div class="ill" style="background:var(--surface)">${ic('spark',42,1.5)}</div><b>Bugünlük hepsi bu kadar</b><p class="mt8" style="line-height:1.5">Yeni kişiler katıldıkça burada görünecek. Bu arada atölyelere göz at.</p><div class="row mt16" style="justify-content:center"><button class="btn btn-line sm" data-a="deste-sifirla">Baştan göster</button><button class="btn btn-primary sm" data-a="mod" data-v="atolye">Atölyeler</button></div></div>`;
   const kart = (p, back) => `<div class="scard ${anaK(p)} ${back?'back':''}" ${back?'':'id="top-card"'} data-p="${p.id}">
     ${back?'':`<span class="stamp yes">BAĞLAN</span><span class="stamp no">GEÇ</span>`}
-    <div class="hd"><span class="wm">${ic(MOD[UI.mod].ic,220,1.2)}</span><span class="fit">${ic('spark',13)} %${uyum(p,UI.mod)} uyum</span><img src="av/${p.av}.svg" alt="" draggable="false"></div>
+    <div class="hd"><span class="wm">${ic(MOD[UI.mod].ic,220,1.2)}</span><span class="fit">${ic('spark',13)} %${uyum(p,UI.mod)} uyum</span><img src="${p.av}.svg" alt="" draggable="false"></div>
     <div class="bd">
       <div class="row between"><h2 class="ell">${esc(p.ad)}</h2>${p.onayli?`<span class="tag k">${ic('award',13)}Onaylı</span>`:''}</div>
       <div class="sm muted mt4">${esc(p.bolum)} · ${p.sinif}. sınıf · <span class="stars" style="font-size:12.5px">${ic('star',12)}${p1(ortPuan(p))}</span></div>
@@ -1258,7 +1258,7 @@ function yetkinlikSheet(){
   <button class="btn btn-primary full mt24" data-a="y-kaydet" ${d.yeni?'':'disabled'}>Profilime ekle</button>`);
 }
 function profilSheet(){
-  sheet(`<h2>Profili düzenle</h2><div class="label">Avatar</div><div class="avpick">${AVSEC.map((x,i)=>`<button class="${KS[i%5]} ${S.av===x?'on':''}" data-a="av-degis" data-v="${x}"><img src="av/${x}.svg" alt=""></button>`).join('')}</div><div class="label">Hakkında</div><textarea class="input" id="bio-yeni">${esc(S.bio)}</textarea><div class="label">Bölüm</div><input class="input" id="bolum-yeni" value="${esc(S.bolum)}"><button class="btn btn-primary full mt24" data-a="profil-kaydet">Kaydet</button>`);
+  sheet(`<h2>Profili düzenle</h2><div class="label">Avatar</div><div class="avpick">${AVSEC.map((x,i)=>`<button class="${KS[i%5]} ${S.av===x?'on':''}" data-a="av-degis" data-v="${x}"><img src="${x}.svg" alt=""></button>`).join('')}</div><div class="label">Hakkında</div><textarea class="input" id="bio-yeni">${esc(S.bio)}</textarea><div class="label">Bölüm</div><input class="input" id="bolum-yeni" value="${esc(S.bolum)}"><button class="btn btn-primary full mt24" data-a="profil-kaydet">Kaydet</button>`);
 }
 
 /* ---------- efektler ---------- */
