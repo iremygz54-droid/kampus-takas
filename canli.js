@@ -257,7 +257,7 @@ ihtiyacKart = function(i){
 vAskida = function(){
   const benim = ask().benim || [];
   return backbar('Askıda Burs') + `
-  <section style="border-radius:30px;padding:22px 20px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(140deg,#FF7A5C,#FF6B4A 50%,#C2401F)">
+  <section style="border-radius:30px;padding:22px 20px;color:#fff;position:relative;overflow:hidden;background:var(--primary)">
     <span style="position:absolute;right:-30px;top:-20px;opacity:.18">${ic('heart',190,1.4)}</span>
     <div class="xs b" style="letter-spacing:.08em;text-transform:uppercase;opacity:.85;position:relative">Şu an panoda</div>
     <div style="font-family:var(--head);font-weight:var(--head-w);font-size:56px;letter-spacing:-.04em;line-height:1;margin-top:6px;position:relative">${IHT.length} <small style="font-family:var(--body);font-size:16px;font-weight:700;letter-spacing:0">açık ihtiyaç</small></div>
@@ -566,6 +566,69 @@ Object.assign(CA, {
   'iht-kaldir': async v => { if (!confirm('Bu ihtiyaç panodan kaldırılsın mı?')) return; const i = IHT.find(x => x.id === v); const {error} = await SB.rpc('ihtiyac_kaldir', {p_id:i.dbid}); if (error) throw error; toast('Kaldırıldı'); await tazele(); },
 });
 CA.metin = v => { window.open(v === 'kvkk' ? 'kvkk.html' : 'kosullar.html', '_blank', 'noopener'); };
+
+
+/* ---------- v4 tasarım: ana sayfa ve karşılama ---------- */
+IC.spark = IC.swap;   // 'sihirli yıldız' yerine takas oku
+vHome = function(){
+  const kul = kullanilabilir(), em = emanet();
+  const tarih = new Date().toLocaleDateString('tr-TR', {weekday:'long', day:'numeric', month:'long'});
+  const talep = gelenTalep();
+  const yak = S.dersler.filter(d => ['yaklasan', 'onay', 'giden'].includes(d.durum)).sort((a, b) => new Date(a.iso) - new Date(b.iso));
+  const yakin = yak.find(d => ['yaklasan', 'onay'].includes(d.durum) && d.iso && new Date(d.iso) - Date.now() < 48 * 36e5 && new Date(d.iso) > Date.now() - 2 * 36e5);
+  const oneri = deste('ders').slice(0, 5);
+  const okun = okunmamisSay(), bild = (S.bildirim || []).some(b => b.z !== 'Campus Takas');
+  const ay = o => gunTarih(o).toLocaleDateString('tr-TR', {month:'short'}).replace('.', '');
+  const modSatir = k => { const m = MOD[k]; return `<button class="satir" data-a="mod-git" data-v="${k}"><span class="s-ic ${k === 'ders' ? 'vurgu' : ''}">${ic(m.ic, 18)}</span><span class="grow"><b>${m.ad}</b><span class="a">${m.alt}</span></span><span class="s-ok">${ic('right', 16)}</span></button>`; };
+  return `
+  <div class="h-ust"><div><div class="h-tarih">${tarih}</div><h1 class="h-baslik">Merhaba, ${esc(ilk(S.ad))}</h1></div>
+    <div class="row" style="gap:8px"><button class="iconbtn" data-a="push" data-v="mesajlar" aria-label="Mesajlar">${ic('msg', 19)}${okun ? '<span class="badge"></span>' : ''}</button><button class="iconbtn" data-a="push" data-v="bildirim" aria-label="Bildirimler">${ic('bell', 19)}${bild ? '<span class="badge"></span>' : ''}</button></div></div>
+  <div class="h-izgara">
+    <div class="h-yan">
+      <section class="cuz">
+        <div class="cuz-ust"><span>Zaman bakiyen</span><button data-a="push" data-v="cuzdan">Hareketler</button></div>
+        <div class="cuz-rakam"><span id="bakiye">${fmt(kul)}</span><small>saat</small></div>
+        <div class="cuz-alt">${em ? fmt(em) + ' saat emanette · ders onaylanınca aktarılır' : '1 saat ders = 1 saat kredi'}</div>
+        <div class="cuz-stat"><div><b>${fmt(S.verilen)}</b><span>saat verdin</span></div><div><b>${fmt(S.alinan)}</b><span>saat aldın</span></div><div><b>${S.eslesme.length}</b><span>bağlantı</span></div></div>
+        <div class="row"><button class="btn btn-primary sm grow" data-a="mod-git" data-v="ders">Ders bul</button><button class="btn btn-line sm grow" data-a="push" data-v="ilan">Ders ver</button></div>
+      </section>
+    </div>
+    <div class="h-ana">
+      ${talep.map(d => `<div class="not-kart">${avatar(d.kisi, 40)}<div class="grow"><b class="sm" style="font-weight:600">${esc(ilk(kisi(d.kisi).ad))} senden “${esc(d.konu.split(' · ')[0])}” için talep gönderdi</b><div class="xs muted mt4">${gunAd(d.o)} ${d.saat} · ${esc(d.yer)}${d.tip === 'ders' ? ' · +' + fmt(d.sure) + ' saat' : ''}</div><div class="row mt12"><button class="btn btn-line sm" data-a="reddet" data-v="${d.id}">Reddet</button><button class="btn btn-primary sm" data-a="kabul" data-v="${d.id}">Kabul et</button></div></div></div>`).join('')}
+      ${yakin ? `<div class="not-kart"><span class="s-ic vurgu">${ic('bell', 18)}</span><div class="grow"><b class="sm" style="font-weight:600">${gunAd(yakin.o)} ${yakin.saat} · ${esc(yakin.konu)}</b><div class="xs muted mt4">${esc(kisi(yakin.kisi).ad)} · ${esc(yakin.yer)}</div></div><button class="iconbtn" data-a="takvim" data-v="${yakin.id}" aria-label="Takvime ekle" title="Takvime ekle">${ic('cal', 17)}</button></div>` : ''}
+      <div class="sec-h"><h2>Ne yapmak istiyorsun?</h2></div>
+      <div class="liste">${['ders', 'takas', 'calisma', 'proje', 'atolye'].map(modSatir).join('')}<button class="satir" data-a="push" data-v="ilan"><span class="s-ic">${ic('plus', 18)}</span><span class="grow"><b>Ders ya da atölye ver</b><span class="a">Bildiğin bir konuda ilan ver, her saat 1 kredi kazan</span></span><span class="s-ok">${ic('right', 16)}</span></button></div>
+      ${yak.length && !(yakin && yak[0].id === yakin.id && yak.length === 1) ? `<div class="sec-h"><h2>Planın</h2><button data-a="tab" data-v="plan">Tümü</button></div>${dersKart(yak[0])}` : ''}
+      <div class="sec-h"><h2>Senin için</h2><button data-a="mod-git" data-v="ders">Eşleş</button></div>
+      ${oneri.length ? `<div class="liste">${oneri.map(p => `<button class="satir" data-a="push" data-v="kisi" data-p="${p.id}">${avatar(p.id, 40, {v:1})}<span class="grow"><b>${esc(p.ad)}</b><span class="a ell">${esc(p.bolum)} · ${esc(p.sk.map(s => s.ad).join(', '))}</span></span><span class="xs" style="font-weight:600;color:var(--accent-ink)">%${uyum(p, 'ders')}</span></button>`).join('')}</div>`
+        : `<button class="ek-kart" data-a="davet"><span class="s-ic">${ic('users', 18)}</span><span class="grow"><b>Kampüsün yeni katılıyor</b><span class="a">Arkadaşlarını davet et; ne kadar çok kişi, o kadar çok ders.</span></span><span class="s-ok">${ic('share', 16)}</span></button>`}
+      <div class="sec-h"><h2>Atölyeler</h2><button data-a="kseg" data-v="atolye">Tümü</button></div>
+      ${E.length ? `<div class="liste">${E.slice(0, 4).map(e => `<button class="satir" data-a="push" data-v="atolye" data-p="${e.id}"><span class="s-tarih"><b>${gunTarih(e.o).getDate()}</b><span>${ay(e.o)}</span></span><span class="grow"><b>${esc(e.baslik)}</b><span class="a ell">${e.saat} · ${esc(e.yer)} · ${e.dolu + (S.atolye.includes(e.id) ? 1 : 0)}/${e.kont} kişi</span></span>${S.atolye.includes(e.id) ? `<span class="tag" style="background:var(--accent-soft);color:var(--accent-ink)">Katılıyorsun</span>` : `<span class="tag">Ücretsiz</span>`}</button>`).join('')}</div>`
+        : `<button class="ek-kart" data-a="push" data-v="ilan"><span class="s-ic">${ic('ticket', 18)}</span><span class="grow"><b>Henüz atölye yok</b><span class="a">İlk atölyeyi sen öner; onaylanınca herkes katılabilir.</span></span><span class="s-ok">${ic('right', 16)}</span></button>`}
+    </div>
+    <div class="h-ek">
+      <button class="ek-kart" data-a="push" data-v="askida"><span class="s-ic vurgu">${ic('heart', 18)}</span><span class="grow"><b>Askıda Burs</b><span class="a">${IHT.length ? IHT.length + ' açık ihtiyaç · destek ol' : 'İhtiyacını yaz, kampüs destek olsun'}</span></span><span class="s-ok">${ic('right', 16)}</span></button>
+      <button class="ek-kart" data-a="push" data-v="plus"><span class="s-ic">${ic('gem', 18)}</span><span class="grow"><b>Kampüs+ <span class="tag" style="margin-left:4px">Yakında</span></b><span class="a">Sınırsız eşleşme, esnek bakiye, yetkinlik sertifikası</span></span><span class="s-ok">${ic('right', 16)}</span></button>
+      <button class="ek-kart" data-a="davet"><span class="s-ic">${ic('share', 18)}</span><span class="grow"><b>Arkadaşını davet et</b><span class="a">Linki paylaş, birlikte öğrenin</span></span><span class="s-ok">${ic('right', 16)}</span></button>
+    </div>
+  </div>`;
+};
+const _vOnboard = vOnboard;
+vOnboard = function(){
+  if (UI.ob === 0 && innerWidth < 920) return `<div class="ob g0">
+    <div class="logo" style="font-family:var(--body);font-weight:600;letter-spacing:-.03em;font-size:18px"><i>${ic('logo', 20, 2.2)}</i>Campus Takas</div>
+    <div class="g0-yuzler">${['elif', 'deniz', 'selin', 'baran', 'mert'].map(i => avatar(i, 52)).join('')}</div>
+    <h1 class="g0-baslik">Bildiğini öğret,<br><span class="serif">istediğini öğren.</span></h1>
+    <p class="g0-alt">Kampüsünün zaman bankası. Bir saat ders verirsin, bir saat ders alırsın; arada para yok.</p>
+    <ol class="g0-adim"><li><b>01</b>Okul e-postanla kayıt ol</li><li><b>02</b>Yetkinliklerini ekle</li><li><b>03</b>Eşleş, öğret, öğren · +2 saat hediye</li></ol>
+    <div class="acts">
+      <button class="btn btn-primary full" data-a="auth" data-v="kayit">Kayıt ol</button>
+      <button class="btn btn-line full" data-a="auth" data-v="giris">Giriş yap</button>
+      <button class="fine indir-btn" data-a="kur" style="text-decoration:underline;text-underline-offset:3px">Uygulamayı telefonuna indir</button>
+    </div>
+  </div>`;
+  return _vOnboard();
+};
 
 /* ---------- başlangıç ---------- */
 (async function(){
